@@ -1,0 +1,14 @@
+{
+  "title": "上下文按需加载",
+  "title_align": "center",
+  "title_emphasis": true,
+  "layout": "layers",
+  "style": "color",
+  "height": 900,
+  "footer": "先看摘要，再决定要不要读全文",
+  "nodes": [
+    {"id": "l0", "label": "L0 摘要", "detail": "256 字符\n快速过滤", "color": "blue"},
+    {"id": "l1", "label": "L1 概览", "detail": "4000 字符\n精排与导航", "color": "green"},
+    {"id": "l2", "label": "L2 详情", "detail": "无上限\n完整内容", "color": "orange"}
+  ]
+}

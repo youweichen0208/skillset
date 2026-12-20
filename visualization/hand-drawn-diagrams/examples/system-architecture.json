@@ -1,0 +1,39 @@
+{
+  "title": "内容检索系统架构",
+  "layout": "architecture",
+  "style": "color",
+  "footer": "分层职责清晰，数据单向流动",
+  "rows": [
+    {
+      "label": "接入层",
+      "color": "blue",
+      "nodes": [
+        {"id": "web", "label": "Web 应用"},
+        {"id": "api", "label": "开放 API"}
+      ]
+    },
+    {
+      "label": "服务层",
+      "color": "green",
+      "nodes": [
+        {"id": "gateway", "label": "API 网关", "detail": "鉴权与路由"},
+        {"id": "search", "label": "检索服务", "detail": "召回与精排"}
+      ]
+    },
+    {
+      "label": "数据层",
+      "color": "orange",
+      "nodes": [
+        {"id": "vector", "label": "向量数据库", "shape": "database"},
+        {"id": "docs", "label": "文档存储", "shape": "database"}
+      ]
+    }
+  ],
+  "edges": [
+    {"from": "web", "to": "gateway"},
+    {"from": "api", "to": "gateway"},
+    {"from": "gateway", "to": "search"},
+    {"from": "search", "to": "vector"},
+    {"from": "search", "to": "docs"}
+  ]
+}

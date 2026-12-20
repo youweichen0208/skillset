@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "title": "AI 知识库问答技术方案",
+    "subtitle": "检索增强生成架构与关键链路设计",
+    "author": "AI 平台技术组",
+    "date": "2026.12",
+    "brand": "HUAWEI",
+    "footer": "AI 知识库问答技术方案 · 技术评审"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "title": "AI 知识库问答\n技术方案",
+      "subtitle": "检索增强生成架构与关键链路设计",
+      "keyword": "检索 · 推理 · 校验",
+      "statement": "以证据约束模型生成，以反馈回路处理低置信结果，以全链路观测保障持续优化。",
+      "cover_note": "架构解耦 · 证据可溯 · 链路可观测",
+      "author": "AI 平台技术组",
+      "date": "2026.12"
+    },
+    {
+      "type": "agenda",
+      "title": "技术汇报内容",
+      "kicker": "TECHNICAL REVIEW",
+      "items": [
+        {"title": "整体技术架构", "detail": "组件分层与职责边界"},
+        {"title": "问答核心链路", "detail": "检索、推理、校验与反馈"},
+        {"title": "高可用部署", "detail": "服务扩展、数据持久化与容错"},
+        {"title": "优化与验证路径", "detail": "从基线到全链路持续观测"}
+      ]
+    },
+    {
+      "type": "architecture",
+      "title": "整体技术架构",
+      "kicker": "LOGICAL ARCHITECTURE",
+      "subtitle": "各层通过明确接口协作，检索与推理解耦",
+      "notesTitle": "设计解读",
+      "notes": [
+        {"text": "统一请求入口", "detail": "接入层负责鉴权、限流和请求上下文初始化。"},
+        {"text": "核心能力解耦", "detail": "检索服务与推理服务独立扩展，便于分别优化。"},
+        {"text": "证据全程可溯", "detail": "文档标识和切片位置随上下文传递到最终结果。"}
+      ],
+      "layers": [
+        {"label": "接入层", "items": ["API 网关", "身份鉴权", "流量控制"], "description": "统一接收请求并建立调用链标识"},
+        {"label": "编排层", "items": ["会话管理", "流程编排", "结果校验"], "description": "控制问答状态、异常分支与反馈重试"},
+        {"label": "能力层", "items": ["向量检索", "重排服务", "模型推理"], "description": "提供可独立替换和扩展的核心技术能力"},
+        {"label": "数据层", "items": ["文档库", "向量索引", "审计日志"], "description": "保存知识资产、索引数据和调用证据"}
+      ]
+    },
+    {
+      "type": "flow",
+      "title": "一次问答的处理链路",
+      "kicker": "REQUEST FLOW",
+      "subtitle": "先看主链路，再理解低置信结果的反馈路径",
+      "steps": [
+        {"id": "parse", "label": "查询解析", "detail": "识别意图\n补全检索条件"},
+        {"id": "retrieve", "label": "知识检索", "detail": "混合召回\n重排候选切片"},
+        {"id": "generate", "label": "模型推理", "detail": "基于证据\n生成答案与引用"},
+        {"id": "validate", "label": "结果校验", "detail": "检查证据覆盖\n计算置信等级"}
+      ],
+      "feedback": {"from": "validate", "to": "retrieve", "label": "证据不足，调整条件重新检索"},
+      "caption": "生成结果必须携带证据；校验不通过时不直接返回给用户",
+      "notesTitle": "链路说明",
+      "notes": [
+        {"text": "先检索，再生成", "detail": "模型输入只保留高相关切片，降低无依据回答。"},
+        {"text": "低置信可回退", "detail": "校验失败会更新检索条件，而不是简单重复原请求。"},
+        {"text": "每步都有观测", "detail": "记录耗时、候选数量和置信结果，便于定位瓶颈。"}
+      ]
+    },
+    {
+      "type": "architecture",
+      "title": "高可用部署架构",
+      "kicker": "DEPLOYMENT ARCHITECTURE",
+      "subtitle": "无状态服务横向扩展，数据组件独立保障持久性",
+      "notesTitle": "可靠性说明",
+      "notes": [
+        {"text": "故障入口隔离", "detail": "健康检查自动摘除异常实例，避免继续接收流量。"},
+        {"text": "服务弹性扩展", "detail": "检索与推理按不同资源特征配置独立扩缩容策略。"},
+        {"text": "数据多重保障", "detail": "索引可重建，原始文档与审计日志采用持久化存储。"}
+      ],
+      "layers": [
+        {"label": "流量入口", "items": ["负载均衡", "健康检查", "故障摘除"], "description": "将请求分配到可用服务实例"},
+        {"label": "计算服务", "items": ["编排副本", "检索副本", "推理副本"], "description": "无状态部署，按负载独立扩缩容"},
+        {"label": "数据服务", "items": ["向量集群", "对象存储", "日志集群"], "description": "分别保障索引、原文和审计数据"},
+        {"label": "运维保障", "items": ["指标监控", "链路追踪", "告警处置"], "description": "统一发现、定位和恢复运行异常"}
+      ]
+    },
+    {
+      "type": "timeline",
+      "title": "优化与验证路径",
+      "kicker": "TECHNICAL VALIDATION",
+      "steps": [
+        {"title": "建立基线", "detail": "固定测试集，记录召回率、答案正确率与分阶段耗时。", "duration": "阶段 01"},
+        {"title": "优化检索", "detail": "调整切片、混合召回与重排策略，先提升证据质量。", "duration": "阶段 02"},
+        {"title": "优化推理", "detail": "压缩上下文，对比提示模板和模型配置，控制生成延迟。", "duration": "阶段 03"},
+        {"title": "持续验证", "detail": "接入线上反馈与回归测试，防止检索或模型调整造成退化。", "duration": "阶段 04"}
+      ]
+    },
+    {
+      "type": "summary",
+      "title": "技术结论",
+      "takeaway": "让每一次回答都有证据，每一条链路都可观测。",
+      "bullets": [
+        "检索与推理解耦，支持独立优化和弹性扩展",
+        "结果校验与反馈回路共同约束低置信回答",
+        "用固定测试集和全链路指标验证每次技术调整"
+      ],
+      "closing": "谢谢"
+    }
+  ]
+}

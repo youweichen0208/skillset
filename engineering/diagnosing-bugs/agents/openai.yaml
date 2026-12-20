@@ -1,0 +1,5 @@
+interface:
+  display_name: "Diagnosing Bugs"
+  short_description: "先建立失败回路，再诊断和修复"
+policy:
+  allow_implicit_invocation: false

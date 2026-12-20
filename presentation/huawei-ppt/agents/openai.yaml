@@ -1,0 +1,5 @@
+interface:
+  display_name: "Huawei Technical PPT"
+  short_description: "华为风图解型技术汇报 PPT"
+policy:
+  allow_implicit_invocation: true

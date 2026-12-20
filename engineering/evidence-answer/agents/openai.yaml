@@ -1,0 +1,5 @@
+interface:
+  display_name: "Evidence Answer"
+  short_description: "只读证据核查与版本对齐"
+policy:
+  allow_implicit_invocation: false

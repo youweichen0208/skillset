@@ -1,0 +1,5 @@
+interface:
+  display_name: "Feature Slice"
+  short_description: "小需求的边界确认与最小实现"
+policy:
+  allow_implicit_invocation: false

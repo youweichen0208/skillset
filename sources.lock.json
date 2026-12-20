@@ -1,0 +1,27 @@
+{
+  "sources": {
+    "mattpocock/skills": {
+      "repository": "https://github.com/mattpocock/skills",
+      "reviewedCommit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "reviewedAt": "2026-12-20",
+      "license": "MIT",
+      "licenseFile": "_sources/mattpocock-skills/LICENSE",
+      "importedFiles": [
+        "engineering/tdd/SKILL.md",
+        "engineering/tdd/tests.md",
+        "engineering/tdd/mocking.md",
+        "engineering/tdd/agents/openai.yaml"
+      ],
+      "localPatch": "_sources/mattpocock-skills/PATCH.md",
+      "originalImportRevision": "unknown; supplied by lean-skills-5skills-v2.zip"
+    }
+  },
+  "localSkills": [
+    "engineering/evidence-answer",
+    "engineering/design-align",
+    "engineering/diagnosing-bugs",
+    "engineering/feat",
+    "presentation/huawei-ppt",
+    "visualization/hand-drawn-diagrams"
+  ]
+}

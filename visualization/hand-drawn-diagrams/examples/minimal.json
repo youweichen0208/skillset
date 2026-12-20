@@ -1,0 +1,12 @@
+{
+  "layout": "vertical",
+  "style": "minimal",
+  "width": 1000,
+  "nodes": [
+    {"id": "stuck", "label": "想赚钱，但行动力卡顿", "w": 760},
+    {"id": "block", "label": "潜意识在阻止你赚钱", "w": 760},
+    {"id": "fear", "label": "害怕失败", "w": 760},
+    {"id": "clear", "label": "清理掉限制性信念", "w": 760},
+    {"id": "action", "label": "内在卡点消除，行动力自然能跟上", "w": 900}
+  ]
+}

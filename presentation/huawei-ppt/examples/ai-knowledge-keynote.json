@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "design": "keynote",
+    "title": "AI 知识库问答技术方案",
+    "subtitle": "从证据质量到链路治理的 RAG 工程设计",
+    "author": "AI 平台技术组",
+    "date": "2026.12",
+    "brand": "HUAWEI",
+    "footer": "AI 知识库问答技术方案 · 架构评审"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "title": "AI 知识库问答\n技术方案",
+      "subtitle": "从证据质量到链路治理的 RAG 工程设计",
+      "keyword": "检索增强生成，不止于接入模型",
+      "statement": "把证据质量、服务弹性和验证口径放进同一套工程体系，让回答可信、链路可控、优化可证。",
+      "chips": ["证据可溯", "弹性解耦", "全链路观测"],
+      "cover_note": "从“能回答”走向“可信地回答”",
+      "author": "AI 平台技术组",
+      "date": "2026.12"
+    },
+    {
+      "type": "problem",
+      "title": "RAG 的难点，不在模型接入，而在证据质量与链路治理",
+      "kicker": "PROBLEM DEFINITION",
+      "items": [
+        {"title": "召回噪声", "detail": "候选切片看似相关，却无法回答具体问题，有限上下文被快速稀释。", "impact": "输入质量下降"},
+        {"title": "证据断裂", "detail": "生成结果缺少稳定的文档定位，听众无法判断答案依据是否充分。", "impact": "结果难以核验"},
+        {"title": "链路失控", "detail": "低置信结果没有校验和回退，一次检索失败就可能演变为错误回答。", "impact": "错误直接放大"}
+      ],
+      "callouts": [
+        {"title": "切片不是越多越好", "detail": "需要保留语义完整性和可定位信息"},
+        {"title": "相关不等于可回答", "detail": "重排要面向问题，而非只面向相似度"},
+        {"title": "失败必须成为分支", "detail": "低置信结果应触发受控回退"}
+      ],
+      "takeaway": "先建立证据约束，再讨论模型能力上限"
+    },
+    {
+      "type": "decisions",
+      "title": "三项解耦决策，把质量问题拆成可独立优化的子问题",
+      "kicker": "KEY DESIGN DECISIONS",
+      "items": [
+        {"title": "检索与推理解耦", "detail": "检索负责证据质量，推理负责答案表达；两侧可以独立替换和扩展。", "tradeoff": "增加一次调用，换取独立优化"},
+        {"title": "生成与校验解耦", "detail": "生成器不直接决定结果能否返回，由独立校验判断证据覆盖与置信等级。", "tradeoff": "增加校验成本，换取可控回退"},
+        {"title": "离线与在线解耦", "detail": "文档清洗、切片和索引离线完成，在线链路只处理读取与生成。", "tradeoff": "维护索引任务，换取在线稳定"}
+      ],
+      "takeaway": "复杂度放进可治理的边界里，而不是放进一个更大的服务里"
+    },
+    {
+      "type": "architecture",
+      "title": "检索与推理解耦，让性能瓶颈可以独立治理",
+      "kicker": "LOGICAL ARCHITECTURE",
+      "subtitle": "实线表示主调用方向；每层只承担一种可独立验证的职责",
+      "layers": [
+        {"label": "接入层", "items": [{"label": "API 网关", "active": true}, "身份鉴权", "流量控制"], "description": "建立调用链标识", "flow": "请求"},
+        {"label": "编排层", "items": ["会话管理", {"label": "流程编排", "active": true}, "结果校验"], "description": "控制状态与回退", "flow": "上下文"},
+        {"label": "能力层", "items": ["向量检索", "重排服务", {"label": "模型推理", "active": true}], "description": "独立优化与扩展", "flow": "证据"},
+        {"label": "数据层", "items": ["文档库", "向量索引", "审计日志"], "description": "保存知识与证据"}
+      ],
+      "callouts": [
+        {"title": "接口只传必要上下文", "detail": "避免层之间共享隐式状态"},
+        {"title": "能力替换不影响编排", "detail": "模型和索引可独立升级"},
+        {"title": "证据标识贯穿全链路", "detail": "最终结果可回到原始切片"}
+      ],
+      "takeaway": "服务边界同时也是优化边界、扩展边界和故障边界"
+    },
+    {
+      "type": "sequence",
+      "title": "一次回答经历 6 个受控步骤，低置信结果不会直接返回",
+      "kicker": "REQUEST SEQUENCE",
+      "actors": [
+        {"id": "user", "label": "调用方"},
+        {"id": "orchestrator", "label": "编排服务", "active": true},
+        {"id": "retrieval", "label": "检索服务"},
+        {"id": "inference", "label": "推理服务"},
+        {"id": "validator", "label": "校验服务", "active": true}
+      ],
+      "messages": [
+        {"from": "user", "to": "orchestrator", "label": "提交问题"},
+        {"from": "orchestrator", "to": "retrieval", "label": "生成条件并检索"},
+        {"from": "retrieval", "to": "orchestrator", "label": "返回证据切片", "type": "data"},
+        {"from": "orchestrator", "to": "inference", "label": "发送压缩上下文"},
+        {"from": "inference", "to": "validator", "label": "提交答案与引用"},
+        {"from": "validator", "to": "retrieval", "label": "低置信：调整条件重试", "type": "fallback"}
+      ],
+      "takeaway": "通过才返回；证据不足时进入受控回退，而不是让模型补写缺失事实"
+    },
+    {
+      "type": "funnel",
+      "title": "先重排，再压缩：把有限上下文留给真正可用的证据",
+      "kicker": "RETRIEVAL DEEP DIVE",
+      "stages": [
+        {"value": "200", "label": "初筛候选", "detail": "关键词与向量共同扩大召回"},
+        {"value": "40", "label": "混合召回", "detail": "去重并合并不同来源结果"},
+        {"value": "8", "label": "重排入选", "detail": "按问题相关性与可回答性排序"},
+        {"value": "4", "label": "进入上下文", "detail": "保留语义完整且可定位的切片"}
+      ],
+      "notes": [
+        {"title": "重排决定证据质量", "detail": "先判断切片能否回答当前问题，再考虑上下文长度。"},
+        {"title": "压缩不能破坏证据", "detail": "保留结论、限定条件和文档定位，不做单纯截断。"},
+        {"title": "数量不是固定答案", "detail": "阈值应由测试集和模型上下文预算共同决定。"}
+      ],
+      "takeaway": "优化目标不是塞入更多文本，而是提高单位 token 的有效证据密度",
+      "source": "演示数量，仅用于解释检索漏斗，不代表生产配置"
+    },
+    {
+      "type": "deployment",
+      "title": "无状态副本跨可用区部署，单点故障不会扩散为服务中断",
+      "kicker": "DEPLOYMENT TOPOLOGY",
+      "clientLabel": "调用方",
+      "zones": [
+        {"label": "可用区 A", "services": ["编排副本 A", "检索副本 A", "推理副本 A"]},
+        {"label": "可用区 B", "services": ["编排副本 B", "检索副本 B", "推理副本 B"]}
+      ],
+      "storeLabel": "持久化与观测",
+      "stores": ["向量索引集群", "文档与审计存储", "指标与链路追踪"],
+      "failoverLabel": "健康检查失败 → 切换流量",
+      "callouts": [
+        {"title": "副本无状态", "detail": "会话上下文外置，实例可替换"},
+        {"title": "扩展相互独立", "detail": "检索与推理按不同资源特征扩容"},
+        {"title": "数据持久化", "detail": "索引可重建，原文与审计不丢"}
+      ],
+      "takeaway": "故障隔离发生在流量入口，弹性扩展发生在服务层，数据安全发生在持久层"
+    },
+    {
+      "type": "evidence",
+      "title": "先固定测试口径，再用基线与目标判断每次优化是否有效",
+      "kicker": "MEASUREMENT & EVIDENCE",
+      "metrics": [
+        {"label": "Recall@5", "unit": "%", "baseline": 62, "target": 78, "max": 100, "delta": "+16pp"},
+        {"label": "引用覆盖率", "unit": "%", "baseline": 71, "target": 95, "max": 100, "delta": "+24pp"},
+        {"label": "P95 端到端延迟", "unit": "s", "baseline": 4.8, "target": 3.2, "max": 5.5, "delta": "−33%"}
+      ],
+      "method": {
+        "title": "验证口径",
+        "items": [
+          {"title": "固定问题集", "detail": "240 条演示问题，覆盖事实、跨文档和无答案场景。"},
+          {"title": "固定对照配置", "detail": "同一模型与提示模板，只调整一个检索变量。"},
+          {"title": "同时看质量与延迟", "detail": "召回提升不能以不可接受的延迟为代价。"}
+        ]
+      },
+      "takeaway": "没有固定基线和测试口径，所谓优化就只是主观体验",
+      "source": "演示数据，仅用于说明验证方法，不代表真实项目结果"
+    },
+    {
+      "type": "timeline",
+      "title": "每个阶段都设置质量门槛，避免优化只停留在演示效果",
+      "kicker": "VALIDATION ROADMAP",
+      "steps": [
+        {"title": "建立基线", "detail": "固定测试集、调用配置和分阶段耗时。", "deliverable": "基线报告 + 可重放数据集", "gate": "门槛：结果可重复"},
+        {"title": "优化检索", "detail": "只调整切片、召回或重排中的一个变量。", "deliverable": "检索对照实验报告", "gate": "门槛：Recall 与引用双提升"},
+        {"title": "优化推理", "detail": "压缩上下文并对比模型配置和提示模板。", "deliverable": "质量与延迟权衡曲线", "gate": "门槛：延迟达标且质量不退化"},
+        {"title": "持续回归", "detail": "接入线上反馈，定期重放高风险问题集。", "deliverable": "回归看板 + 退化告警", "gate": "门槛：退化可发现、可回滚"}
+      ],
+      "takeaway": "每个阶段都有交付物和放行条件，技术优化才能进入工程闭环"
+    },
+    {
+      "type": "summary",
+      "title": "技术决策回顾",
+      "takeaway": "让证据质量、服务弹性与验证口径，成为同一套工程体系。",
+      "items": [
+        {"title": "检索与推理解耦", "detail": "把证据质量和答案表达拆成可独立优化的能力。"},
+        {"title": "生成与校验解耦", "detail": "让低置信结果进入受控回退，而不是直接返回。"},
+        {"title": "优化与验证绑定", "detail": "每次调整都通过固定口径判断收益与代价。"}
+      ],
+      "closing": "谢谢"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "title": "先锁定目录，再递归下探",
+  "layout": "horizontal",
+  "style": "color",
+  "footer": "检索从「猜」变成「找」",
+  "nodes": [
+    {"id": "intent", "label": "意图分析", "detail": "生成检索条件", "color": "blue"},
+    {"id": "locate", "label": "初始定位", "detail": "向量找高分目录", "color": "green"},
+    {"id": "explore", "label": "精细探索", "detail": "目录内二次检索", "color": "purple"},
+    {"id": "recurse", "label": "递归下探", "detail": "逐层重复", "color": "green"},
+    {"id": "result", "label": "结果汇总", "detail": "返回最相关上下文", "color": "orange"}
+  ],
+  "edges": [
+    {"from": "intent", "to": "locate"},
+    {"from": "locate", "to": "explore"},
+    {"from": "explore", "to": "recurse"},
+    {"from": "recurse", "to": "result"},
+    {"from": "recurse", "to": "explore", "label": "逐层收敛", "curve": 1, "dashed": true}
+  ]
+}
