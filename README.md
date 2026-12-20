@@ -16,8 +16,6 @@ skillset/
 │   └── huawei-ppt/             # 华为技术发布会级图解 PPT
 ├── visualization/
 │   └── hand-drawn-diagrams/    # 中文手绘流程图与架构图
-├── _shared/dev-essentials/     # 研发集合说明与项目 AGENTS 模板
-├── _sources/                   # 上游许可证与本地 patch 说明
 ├── scripts/                    # Skillset 结构校验
 ├── sources.lock.json           # 上游版本与引入文件
 └── install.sh                  # 统一安装入口
@@ -44,7 +42,6 @@ skillset/
 - `references/`：按需读取的结构化参数或专题规则。
 - `scripts/`：真实可执行能力；真实输出必须验收，不能只看命令成功。
 - `agents/openai.yaml`：展示信息与调用策略。
-- `_sources/`：上游许可证和本地修改；`sources.lock.json` 记录 commit 与引入文件。
 
 同一规则只维护一个权威位置。项目仓库、分支、手册版本等实例信息写入各项目的 `AGENTS.md`，不硬编码进通用 Skill。
 

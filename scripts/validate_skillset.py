@@ -95,7 +95,7 @@ def main():
         lock = json.loads(lock_path.read_text(encoding="utf-8"))
         for source in lock.get("sources", {}).values():
             for key in ("licenseFile", "localPatch"):
-                if not (ROOT / source[key]).is_file():
+                if key in source and not (ROOT / source[key]).is_file():
                     fail(lock_path, f"missing {key}: {source[key]}")
             for relative in source.get("importedFiles", []):
                 if not (ROOT / relative).is_file():
