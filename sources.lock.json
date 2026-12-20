@@ -6,20 +6,20 @@
       "reviewedAt": "2026-12-20",
       "license": "MIT",
       "importedFiles": [
-        "engineering/tdd/SKILL.md",
-        "engineering/tdd/tests.md",
-        "engineering/tdd/mocking.md",
-        "engineering/tdd/agents/openai.yaml"
+        "skills/engineering/tdd/SKILL.md",
+        "skills/engineering/tdd/tests.md",
+        "skills/engineering/tdd/mocking.md",
+        "skills/engineering/tdd/agents/openai.yaml"
       ],
       "originalImportRevision": "unknown; supplied by lean-skills-5skills-v2.zip"
     }
   },
   "localSkills": [
-    "engineering/evidence-answer",
-    "engineering/design-align",
-    "engineering/diagnosing-bugs",
-    "engineering/feat",
-    "presentation/huawei-ppt",
-    "visualization/hand-drawn-diagrams"
+    "skills/engineering/evidence-answer",
+    "skills/engineering/design-align",
+    "skills/engineering/diagnosing-bugs",
+    "skills/engineering/feat",
+    "skills/presentation/huawei-ppt",
+    "skills/visualization/hand-drawn-diagrams"
   ]
 }

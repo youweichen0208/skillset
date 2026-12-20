@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ERRORS = []
 USER_INVOKED = {"evidence-answer", "design-align", "diagnosing-bugs", "feat"}
 MODEL_INVOKED = {"tdd", "huawei-ppt", "hand-drawn-diagrams"}
+BUCKETS = ("engineering", "presentation", "visualization")
+DOC_SECTIONS = ("## 功能说明", "## 何时使用", "## 常见问题", "## 生效标志")
 LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
 
@@ -49,10 +51,18 @@ def validate_links(path, content):
 
 
 def main():
-    skill_files = sorted(ROOT.glob("*/*/SKILL.md"))
+    skill_files = sorted(ROOT.glob("skills/*/*/SKILL.md"))
     names = {}
     if len(skill_files) != 7:
         ERRORS.append(f"expected 7 skills, found {len(skill_files)}")
+
+    readme_path = ROOT / "README.md"
+    readme = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else None
+    if readme is None:
+        ERRORS.append("README.md: missing")
+    else:
+        validate_links(readme_path, readme)
+
     for path in skill_files:
         content = path.read_text(encoding="utf-8")
         meta = frontmatter(path, content)
@@ -88,6 +98,38 @@ def main():
             fail(path, "contains a legacy nested source path")
         validate_links(path, content)
 
+        bucket = path.parent.parent.name
+        relative_skill = path.parent.relative_to(ROOT).as_posix()
+        if bucket not in BUCKETS:
+            fail(path, f"unknown bucket: {bucket}")
+        if readme is not None and f"(./{relative_skill}/SKILL.md)" not in readme:
+            fail(readme_path, f"missing skill link: {relative_skill}/SKILL.md")
+
+        bucket_readme = path.parent.parent / "README.md"
+        if not bucket_readme.is_file():
+            fail(path, "missing bucket README.md")
+        else:
+            bucket_text = bucket_readme.read_text(encoding="utf-8")
+            if f"(./{path.parent.name}/SKILL.md)" not in bucket_text:
+                fail(bucket_readme, f"missing link to {path.parent.name}/SKILL.md")
+
+        doc_path = ROOT / "docs" / bucket / f"{name}.md"
+        if not doc_path.is_file():
+            fail(path, f"missing docs page: docs/{bucket}/{name}.md")
+        else:
+            doc_text = doc_path.read_text(encoding="utf-8")
+            for section in DOC_SECTIONS:
+                if section not in doc_text:
+                    fail(doc_path, f"missing section: {section}")
+
+    for bucket in BUCKETS:
+        bucket_readme = ROOT / "skills" / bucket / "README.md"
+        if bucket_readme.is_file():
+            validate_links(bucket_readme, bucket_readme.read_text(encoding="utf-8"))
+        docs_dir = ROOT / "docs" / bucket
+        for doc_path in sorted(docs_dir.glob("*.md")):
+            validate_links(doc_path, doc_path.read_text(encoding="utf-8"))
+
     lock_path = ROOT / "sources.lock.json"
     if not lock_path.is_file():
         ERRORS.append("sources.lock.json: missing")
@@ -105,7 +147,7 @@ def main():
         print("Skillset validation failed:\n")
         print("\n".join(f"- {error}" for error in ERRORS))
         return 1
-    print(f"Skillset validation passed: {len(skill_files)} skills, invocation policies, links and sources verified")
+    print(f"Skillset validation passed: {len(skill_files)} skills, invocation policies, README/docs links and sources verified")
     return 0
 
 

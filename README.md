@@ -1,39 +1,55 @@
 # Skillset
 
-本地 Skill 权威来源库。分类与调用机制参考 [mattpocock/skills](https://github.com/mattpocock/skills)：按用途组织目录，按调用方式区分入口流程和可复用能力，核心规则与按需附件分离。
+本地 Skill 权威来源库。分类与调用机制参考 [mattpocock/skills](https://github.com/mattpocock/skills)：`skills/` 下按用途分桶，按调用方式区分入口流程和可复用能力，核心规则与按需附件分离；`docs/` 存放面向人的技能文档页。
 
 ## 目录与职责
 
 ```text
 skillset/
-├── engineering/
-│   ├── evidence-answer/        # 只读证据核查；别名 /ask
-│   ├── design-align/           # 复杂需求设计对齐；别名 /plan
-│   ├── diagnosing-bugs/        # 失败回路与根因诊断；别名 /bug-fix
-│   ├── feat/                   # 小需求最小实现
-│   └── tdd/                    # 可复用的红→绿测试纪律
-├── presentation/
-│   └── huawei-ppt/             # 华为技术发布会级图解 PPT
-├── visualization/
-│   └── hand-drawn-diagrams/    # 中文手绘流程图与架构图
+├── skills/
+│   ├── engineering/
+│   │   ├── evidence-answer/    # 只读证据核查；别名 /ask
+│   │   ├── design-align/       # 复杂需求设计对齐；别名 /plan
+│   │   ├── diagnosing-bugs/    # 失败回路与根因诊断；别名 /bug-fix
+│   │   ├── feat/               # 小需求最小实现
+│   │   └── tdd/                # 可复用的红→绿测试纪律
+│   ├── presentation/
+│   │   └── huawei-ppt/         # 华为技术汇报级图解 PPT
+│   └── visualization/
+│       └── hand-drawn-diagrams/ # 中文手绘流程图与架构图
+├── docs/
+│   ├── engineering/            # 工程类 Skill 文档页
+│   ├── presentation/
+│   └── visualization/
 ├── scripts/                    # Skillset 结构校验
 ├── sources.lock.json           # 上游版本与引入文件
-└── install.sh                  # 统一安装入口
+├── AGENTS.md                   # 仓库维护约定
+├── install.sh                  # 统一安装入口
+└── README.md
 ```
+
+## Skills
+
+| Skill | 调用方式 | 说明 | 文档 |
+| --- | --- | --- | --- |
+| [`evidence-answer`](./skills/engineering/evidence-answer/SKILL.md) | 仅用户显式调用 | 只读答疑、版本与证据核对 | [docs](./docs/engineering/evidence-answer.md) |
+| [`design-align`](./skills/engineering/design-align/SKILL.md) | 仅用户显式调用 | 复杂需求的设计与 Test Seams 确认 | [docs](./docs/engineering/design-align.md) |
+| [`diagnosing-bugs`](./skills/engineering/diagnosing-bugs/SKILL.md) | 仅用户显式调用 | 先建立失败回路，再诊断修复 | [docs](./docs/engineering/diagnosing-bugs.md) |
+| [`feat`](./skills/engineering/feat/SKILL.md) | 仅用户显式调用 | 边界清晰的小需求实现 | [docs](./docs/engineering/feat.md) |
+| [`tdd`](./skills/engineering/tdd/SKILL.md) | 用户或其他 Skill 可调用 | 公开接缝、红绿循环与测试纪律 | [docs](./docs/engineering/tdd.md) |
+| [`huawei-ppt`](./skills/presentation/huawei-ppt/SKILL.md) | 用户或模型可调用 | 按技术材料生成图解 PPT | [docs](./docs/presentation/huawei-ppt.md) |
+| [`hand-drawn-diagrams`](./skills/visualization/hand-drawn-diagrams/SKILL.md) | 用户或模型可调用 | 按步骤和架构生成手绘配图 | [docs](./docs/visualization/hand-drawn-diagrams.md) |
+
+分类列表见各 bucket 的 README：[engineering](./skills/engineering/README.md)、[presentation](./skills/presentation/README.md)、[visualization](./skills/visualization/README.md)。
 
 ## 调用约定
 
-| Skill | 调用方式 | 说明 |
-| --- | --- | --- |
-| `evidence-answer` | 仅用户显式调用 | 只读答疑、版本与证据核对 |
-| `design-align` | 仅用户显式调用 | 复杂需求的设计与 Test Seams 确认 |
-| `diagnosing-bugs` | 仅用户显式调用 | 先建立失败回路，再诊断修复 |
-| `feat` | 仅用户显式调用 | 边界清晰的小需求实现 |
-| `tdd` | 用户或其他 Skill 可调用 | 公开接缝、红绿循环与测试纪律 |
-| `huawei-ppt` | 用户或模型可调用 | 按技术材料生成图解 PPT |
-| `hand-drawn-diagrams` | 用户或模型可调用 | 按步骤和架构生成手绘配图 |
-
 `disable-model-invocation` 控制 Claude Code 系调用；`agents/openai.yaml` 的 `policy.allow_implicit_invocation` 表达对应的跨 Agent 策略。调用方式不通过目录重复分类。
+
+| 调用方式 | 含义 |
+| --- | --- |
+| 仅用户显式调用 | 只能由用户输入命令触发；兼容别名：`ask`、`plan`、`bug-fix` |
+| 用户或模型可调用 | 用户或模型都可以按触发描述主动取用 |
 
 ## 内容与附件约定
 
@@ -42,6 +58,8 @@ skillset/
 - `references/`：按需读取的结构化参数或专题规则。
 - `scripts/`：真实可执行能力；真实输出必须验收，不能只看命令成功。
 - `agents/openai.yaml`：展示信息与调用策略。
+- bucket `README.md`：该分类全部 Skill 的索引，按调用方式分组。
+- `docs/<bucket>/<skill>.md`：面向人的文档页，包含「功能说明 / 何时使用 / 常见问题 / 生效标志」四节。
 
 同一规则只维护一个权威位置。项目仓库、分支、手册版本等实例信息写入各项目的 `AGENTS.md`，不硬编码进通用 Skill。
 
@@ -64,4 +82,4 @@ cd <skillset-root>
 python3 scripts/validate_skillset.py
 ```
 
-结构校验覆盖 frontmatter、唯一名称、调用策略、附件链接、本机绝对路径和上游来源文件。两个视觉 Skill 还需运行真实渲染示例，不能只依赖静态检查。
+结构校验覆盖 frontmatter、唯一名称、调用策略、根 README 与 bucket README 链接、docs 文档页及四节结构、附件链接、本机绝对路径和上游来源文件。两个视觉 Skill 还需运行真实渲染示例，不能只依赖静态检查。

@@ -7,13 +7,13 @@ MODE="copy"
 FORCE=0
 TARGET_DIR=""
 SKILLS=(
-  "engineering/evidence-answer"
-  "engineering/design-align"
-  "engineering/diagnosing-bugs"
-  "engineering/feat"
-  "engineering/tdd"
-  "presentation/huawei-ppt"
-  "visualization/hand-drawn-diagrams"
+  "skills/engineering/evidence-answer"
+  "skills/engineering/design-align"
+  "skills/engineering/diagnosing-bugs"
+  "skills/engineering/feat"
+  "skills/engineering/tdd"
+  "skills/presentation/huawei-ppt"
+  "skills/visualization/hand-drawn-diagrams"
 )
 ALIASES=(
   "ask:evidence-answer"
