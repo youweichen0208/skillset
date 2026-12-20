@@ -2,3 +2,6 @@
 node_modules/
 .verify-*/
 output/
+
+_shared/
+_sources/
