@@ -1,6 +1,6 @@
 ---
 name: huawei-ppt
-description: 制作华为风中文技术汇报 PPT，输出可编辑的 16:9 PPTX。用于技术评审、架构图、调用时序、部署拓扑、检索漏斗、验证证据，以及需要结论式标题和图解说明的华为红技术演示。
+description: "制作华为红风格中文技术汇报 PPT，输出可编辑 16:9 PPTX。用于技术评审、方案答辩、汇报演示文稿，以及需要多页结论式标题与图解排版的幻灯片交付。"
 ---
 
 # Huawei Technical PPT
@@ -65,7 +65,7 @@ node <skill-dir>/scripts/generate_ppt.js input.json -o output.pptx
 
 | 类型 | 用途 | 内容要求 |
 | --- | --- | --- |
-| `cover` | 技术主题与核心主张 | 一句价值陈述，最多 3 个能力标签 |
+| `cover` | 技术主题与核心主张 | 一句价值陈述，最多 3 个能力标签；可选 `watermark` |
 | `agenda` | 技术问题导航 | 3–5 个听众关心的问题 |
 | `problem` | 问题定义与失败链 | 3 个问题及影响，说明根因而非罗列现象 |
 | `decisions` | 关键技术决策 | 2–4 项决策及其 tradeoff |

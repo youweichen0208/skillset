@@ -4,7 +4,8 @@
   "private": true,
   "description": "Generate editable Huawei-style technical presentations with native diagrams from JSON",
   "scripts": {
-    "generate": "node scripts/generate_ppt.js"
+    "generate": "node scripts/generate_ppt.js",
+    "test": "node --test scripts/test/*.test.js"
   },
   "dependencies": {
     "pptxgenjs": "4.0.1"

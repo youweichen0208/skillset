@@ -27,12 +27,15 @@
 
 ## cover
 
+`watermark`、`keyword`、`chips`、`cover_note` 均为可选字段；仅在显式提供 `watermark` 时绘制右侧大号浅色英文标识。
+
 ```json
 {
   "type": "cover",
   "title": "AI 知识库问答\n技术方案",
   "subtitle": "从证据质量到链路治理的 RAG 工程设计",
   "keyword": "检索增强生成，不止于接入模型",
+  "watermark": "RAG",
   "statement": "让回答可信、链路可控、优化可证。",
   "chips": ["证据可溯", "弹性解耦", "全链路观测"],
   "cover_note": "从“能回答”走向“可信地回答”",

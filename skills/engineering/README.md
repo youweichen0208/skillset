@@ -6,9 +6,9 @@
 
 仅由用户显式触发（Claude Code：`disable-model-invocation: true`；Codex：`agents/openai.yaml` 中 `policy.allow_implicit_invocation: false`）。
 
-- **[evidence-answer](./evidence-answer/SKILL.md)**：只读证据核查与版本对齐；旧别名 `/ask`。
-- **[design-align](./design-align/SKILL.md)**：复杂需求的设计对齐与 Test Seams 确认；旧别名 `/plan`。
-- **[diagnosing-bugs](./diagnosing-bugs/SKILL.md)**：证据驱动的 Bug 诊断；旧别名 `/bug-fix`。
+- **[ask](./ask/SKILL.md)**：只读证据核查与版本对齐。
+- **[spec](./spec/SKILL.md)**：复杂需求的设计对齐与 Test Seams 确认。
+- **[bug-fix](./bug-fix/SKILL.md)**：证据驱动的 Bug 诊断与最小修复。
 - **[feat](./feat/SKILL.md)**：边界清晰的小需求直出。
 
 ## Model-invoked

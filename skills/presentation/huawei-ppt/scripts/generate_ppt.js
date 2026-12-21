@@ -532,15 +532,21 @@ function summary(slide, spec, meta, number) {
 
 const renderers = { cover, agenda, section, content, twoColumn, metrics, architecture, flow, timeline, table, summary };
 
-async function main() {
-  const args = process.argv.slice(2);
+function parseArgs(args) {
   assert(args.length >= 1, 'Usage: node generate_ppt.js input.json [-o output.pptx]');
   const inputPath = path.resolve(args[0]);
   const outputIndex = args.indexOf('-o');
-  const outputPath = outputIndex >= 0
-    ? path.resolve(args[outputIndex + 1])
-    : inputPath.replace(/\.json$/i, '.pptx');
-  const spec = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  let outputPath;
+  if (outputIndex >= 0) {
+    assert(outputIndex + 1 < args.length && args[outputIndex + 1], 'Missing output path after -o');
+    outputPath = path.resolve(args[outputIndex + 1]);
+  } else {
+    outputPath = inputPath.replace(/\.json$/i, '.pptx');
+  }
+  return { inputPath, outputPath };
+}
+
+async function generatePresentation(spec, outputPath) {
   const meta = spec.meta || {};
   assert(Array.isArray(spec.slides) && spec.slides.length > 0, 'slides must be a non-empty array');
   if (meta.design === 'keynote') validateProSlides(spec);
@@ -580,10 +586,21 @@ async function main() {
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   await pptx.writeFile({ fileName: outputPath });
+  return outputPath;
+}
+
+async function main() {
+  const { inputPath, outputPath } = parseArgs(process.argv.slice(2));
+  const spec = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  await generatePresentation(spec, outputPath);
   console.log(outputPath);
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { parseArgs, generatePresentation };

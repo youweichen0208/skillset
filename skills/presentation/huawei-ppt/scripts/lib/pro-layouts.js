@@ -5,7 +5,7 @@ function cover(slide, spec, meta, number, p) {
   slide.background = { color: C.paper };
   p.box(slide, 0, 0, 4.72, GRID.height, C.red);
   p.box(slide, 4.72, 0, 0.08, GRID.height, C.redDark);
-  p.text(slide, 'HUAWEI', { x: 0.65, y: 0.5, w: 1.5, h: 0.3, fontSize: 13, bold: true, color: C.paper, charSpacing: 1.2 });
+  p.text(slide, meta.brand || 'HUAWEI', { x: 0.65, y: 0.5, w: 1.5, h: 0.3, fontSize: 13, bold: true, color: C.paper, charSpacing: 1.2 });
   p.logo(slide, { x: 11.05, y: 0.5 });
   p.text(slide, spec.kicker || 'TECHNICAL REVIEW', { x: 0.65, y: 1.38, w: 3.4, h: 0.24, fontSize: 9.5, bold: true, color: C.paper, charSpacing: 1.5 });
   p.text(slide, spec.title, { x: 0.65, y: 1.88, w: 3.55, h: 1.55, fontSize: 35, bold: true, color: C.paper, breakLine: true, valign: 'top' });
@@ -13,8 +13,12 @@ function cover(slide, spec, meta, number, p) {
   p.text(slide, spec.subtitle, { x: 0.65, y: 3.98, w: 3.45, h: 0.88, fontSize: 15, color: C.paper, breakLine: true, valign: 'top' });
   p.text(slide, [spec.author || meta.author, spec.date || meta.date].filter(Boolean).join('  ·  '), { x: 0.65, y: 6.65, w: 3.6, h: 0.25, fontSize: 10, color: C.paper });
 
-  p.text(slide, spec.keyword || '检索增强生成', { x: 5.55, y: 1.42, w: 5.9, h: 0.52, fontSize: 27, bold: true, color: C.ink });
-  p.text(slide, 'RAG', { x: 5.48, y: 1.95, w: 5.5, h: 1.35, fontSize: 76, bold: true, color: C.redSoft, charSpacing: 4 });
+  if (spec.keyword) {
+    p.text(slide, spec.keyword, { x: 5.55, y: 1.42, w: 5.9, h: 0.52, fontSize: 27, bold: true, color: C.ink });
+  }
+  if (spec.watermark) {
+    p.text(slide, spec.watermark, { x: 5.48, y: 1.95, w: 5.5, h: 1.35, fontSize: 76, bold: true, color: C.redSoft, charSpacing: 4 });
+  }
   const points = [
     { x: 6.0, y: 3.3, c: C.red }, { x: 8.05, y: 2.92, c: C.blue },
     { x: 10.2, y: 3.35, c: C.red }, { x: 7.05, y: 4.25, c: C.slate },
@@ -27,9 +31,11 @@ function cover(slide, spec, meta, number, p) {
     p.circle(slide, point.x + 0.055, point.y + 0.055, 0.07, C.paper);
   });
   p.text(slide, spec.statement, { x: 5.58, y: 4.62, w: 6.15, h: 0.85, fontSize: 15, color: C.slate, breakLine: true, valign: 'top' });
-  const chips = spec.chips || ['证据可溯', '弹性解耦', '全链路观测'];
+  const chips = Array.isArray(spec.chips) ? spec.chips : [];
   chips.slice(0, 3).forEach((chip, index) => p.pill(slide, chip, 5.58 + index * 2.03, 5.68, 1.78, { fill: index === 0 ? C.redSoft : C.canvas, color: index === 0 ? C.red : C.slate, h: 0.42, fontSize: 10.5 }));
-  p.text(slide, spec.cover_note || '架构解耦 · 证据可溯 · 链路可观测', { x: 5.58, y: 6.42, w: 5.9, h: 0.25, fontSize: 10.5, bold: true, color: C.red });
+  if (spec.cover_note) {
+    p.text(slide, spec.cover_note, { x: 5.58, y: 6.42, w: 5.9, h: 0.25, fontSize: 10.5, bold: true, color: C.red });
+  }
 }
 
 function agenda(slide, spec, meta, number, p) {
@@ -237,14 +243,17 @@ function evidence(slide, spec, meta, number, p) {
   p.pill(slide, '目标', 6.88, 1.55, 0.85, { h: 0.3, fill: C.redSoft, color: C.red, fontSize: 8.5 });
   metrics.forEach((metric, index) => {
     const y = 2.05 + index * 1.15;
-    const max = metric.max || Math.max(metric.baseline, metric.target) * 1.12;
+    const rawMax = metric.max || Math.max(metric.baseline, metric.target) * 1.12;
+    const max = rawMax > 0 ? rawMax : 1;
+    const baselineRatio = Math.min(1, Math.max(0, metric.baseline / max));
+    const targetRatio = Math.min(1, Math.max(0, metric.target / max));
     p.text(slide, metric.label, { x: 0.7, y, w: 1.55, h: 0.45, fontSize: 12, bold: true });
     p.text(slide, metric.unit || '', { x: 0.7, y: y + 0.42, w: 1.55, h: 0.25, fontSize: 8.5, color: C.muted });
     p.box(slide, 2.35, y, 4.65, 0.25, C.canvas, { rounded: true });
-    p.box(slide, 2.35, y, 4.65 * metric.baseline / max, 0.25, 'AAB2BC', { rounded: true });
+    if (baselineRatio > 0) p.box(slide, 2.35, y, 4.65 * baselineRatio, 0.25, 'AAB2BC', { rounded: true });
     p.text(slide, `${metric.baseline}${metric.unit || ''}`, { x: 7.12, y: y - 0.03, w: 0.85, h: 0.28, fontSize: 9.5, color: C.muted, align: 'right' });
     p.box(slide, 2.35, y + 0.42, 4.65, 0.3, C.canvas, { rounded: true });
-    p.box(slide, 2.35, y + 0.42, 4.65 * metric.target / max, 0.3, C.red, { rounded: true });
+    if (targetRatio > 0) p.box(slide, 2.35, y + 0.42, 4.65 * targetRatio, 0.3, C.red, { rounded: true });
     p.text(slide, `${metric.target}${metric.unit || ''}`, { x: 7.12, y: y + 0.39, w: 0.85, h: 0.3, fontSize: 10.5, bold: true, color: C.red, align: 'right' });
     if (metric.delta) p.pill(slide, metric.delta, 8.05, y + 0.2, 0.85, { h: 0.3, fill: C.redSoft, color: C.red, fontSize: 8.5 });
   });
@@ -281,7 +290,7 @@ function timeline(slide, spec, meta, number, p) {
 
 function section(slide, spec, meta, number, p) {
   slide.background = { color: C.navy };
-  p.text(slide, 'HUAWEI', { x: 11.1, y: 0.48, w: 1.5, h: 0.3, fontSize: 12, bold: true, color: C.paper, align: 'right' });
+  p.text(slide, meta.brand || 'HUAWEI', { x: 11.1, y: 0.48, w: 1.5, h: 0.3, fontSize: 12, bold: true, color: C.paper, align: 'right' });
   p.text(slide, String(spec.number || number).padStart(2, '0'), { x: 0.68, y: 1.35, w: 2.4, h: 1.0, fontSize: 62, bold: true, color: C.red });
   p.box(slide, 0.75, 2.65, 0.72, 0.06, C.red);
   p.text(slide, spec.title, { x: 0.75, y: 3.05, w: 10.9, h: 0.75, fontSize: 32, bold: true, color: C.paper });
@@ -292,20 +301,21 @@ function section(slide, spec, meta, number, p) {
 function summary(slide, spec, meta, number, p) {
   slide.background = { color: C.navy };
   p.box(slide, 0, 0, 0.12, GRID.height, C.red);
-  p.text(slide, 'HUAWEI', { x: 0.68, y: 0.52, w: 1.5, h: 0.3, fontSize: 13, bold: true, color: C.paper, charSpacing: 1.2 });
+  p.text(slide, meta.brand || 'HUAWEI', { x: 0.68, y: 0.52, w: 1.5, h: 0.3, fontSize: 13, bold: true, color: C.paper, charSpacing: 1.2 });
   p.box(slide, 10.9, 0.38, 1.78, 0.55, C.paper, { rounded: true });
   p.logo(slide, { x: 11.04, y: 0.48 });
   p.text(slide, spec.title || '技术决策回顾', { x: 0.68, y: 1.48, w: 3.85, h: 0.6, fontSize: 28, bold: true, color: C.paper });
   p.text(slide, spec.takeaway, { x: 0.68, y: 2.48, w: 3.85, h: 2.2, fontSize: 24, bold: true, color: C.paper, breakLine: true, valign: 'top' });
   p.text(slide, spec.closing || '谢谢', { x: 0.68, y: 6.35, w: 2.2, h: 0.35, fontSize: 15, color: 'AAB3C0' });
   const items = spec.items || spec.bullets || [];
+  const rowH = Math.min(1.55, 5.2 / Math.max(items.length, 1));
   items.forEach((raw, index) => {
     const item = typeof raw === 'string' ? { title: raw } : raw;
-    const y = 1.48 + index * 1.55;
+    const y = 1.48 + index * rowH;
     p.text(slide, String(index + 1).padStart(2, '0'), { x: 5.05, y, w: 0.65, h: 0.45, fontSize: 22, bold: true, color: C.red });
     p.text(slide, item.title || item.text, { x: 5.92, y, w: 6.2, h: 0.42, fontSize: 17, bold: true, color: C.paper });
-    if (item.detail) p.text(slide, item.detail, { x: 5.92, y: y + 0.5, w: 6.15, h: 0.52, fontSize: 10.5, color: 'AAB3C0', breakLine: true, valign: 'top' });
-    if (index < items.length - 1) p.line(slide, 5.92, y + 1.22, 6.0, 0, { color: '303947', width: 0.7 });
+    if (item.detail) p.text(slide, item.detail, { x: 5.92, y: y + 0.48, w: 6.15, h: Math.min(0.52, Math.max(0.35, rowH - 0.58)), fontSize: 10.5, color: 'AAB3C0', breakLine: true, valign: 'top' });
+    if (index < items.length - 1) p.line(slide, 5.92, y + rowH - 0.25, 6.0, 0, { color: '303947', width: 0.7 });
   });
   p.footer(slide, number, { dark: true });
 }

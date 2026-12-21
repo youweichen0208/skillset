@@ -7,18 +7,13 @@ MODE="copy"
 FORCE=0
 TARGET_DIR=""
 SKILLS=(
-  "skills/engineering/evidence-answer"
-  "skills/engineering/design-align"
-  "skills/engineering/diagnosing-bugs"
+  "skills/engineering/ask"
+  "skills/engineering/spec"
+  "skills/engineering/bug-fix"
   "skills/engineering/feat"
   "skills/engineering/tdd"
   "skills/presentation/huawei-ppt"
-  "skills/visualization/hand-drawn-diagrams"
-)
-ALIASES=(
-  "ask:evidence-answer"
-  "plan:design-align"
-  "bug-fix:diagnosing-bugs"
+  "skills/visualization/draw"
 )
 
 usage() {
@@ -26,8 +21,8 @@ usage() {
 Usage: ./install.sh [--link] [--force] [target_skills_dir]
 
 Options:
-  --link   Link source skills for local development; aliases link to canonical skills
-  --force  Replace existing canonical skills and aliases after checking local changes
+  --link   Link source skills for local development
+  --force  Replace existing skills after checking local changes
   -h       Show this help
 
 Default target: ~/.agents/skills
@@ -74,21 +69,7 @@ for relative in "${SKILLS[@]}"; do
     echo "Linked: $name"
   else
     mkdir -p "$dst"
-    (cd "$src" && tar --exclude=node_modules --exclude=.DS_Store -cf - .) | tar -C "$dst" -xf -
+    (cd "$src" && tar --exclude=node_modules --exclude=.DS_Store --exclude=__pycache__ --exclude='*.pyc' -cf - .) | tar -C "$dst" -xf -
     echo "Copied: $name"
   fi
-done
-
-for mapping in "${ALIASES[@]}"; do
-  alias="${mapping%%:*}"
-  canonical="${mapping##*:}"
-  canonical_dst="$TARGET_DIR/$canonical"
-  alias_dst="$TARGET_DIR/$alias"
-  if [[ ! -d "$canonical_dst" ]]; then
-    echo "Skip alias: $alias (canonical $canonical is unavailable)"
-    continue
-  fi
-  if ! prepare_target "$alias_dst"; then continue; fi
-  ln -s "$canonical_dst" "$alias_dst"
-  echo "Alias: $alias -> $canonical"
 done

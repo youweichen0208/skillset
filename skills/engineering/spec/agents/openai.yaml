@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec"
+  short_description: "复杂需求的轻量设计对齐"
+policy:
+  allow_implicit_invocation: false

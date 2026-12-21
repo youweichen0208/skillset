@@ -4,11 +4,13 @@
 
 ## 目录结构
 
-- `skills/engineering/`：日常代码工作流技能（`evidence-answer`、`design-align`、`diagnosing-bugs`、`feat`、`tdd`）。
+- `skills/engineering/`：日常代码工作流技能（`ask`、`spec`、`bug-fix`、`feat`、`tdd`）。
 - `skills/presentation/`：技术演示与汇报技能（`huawei-ppt`）。
-- `skills/visualization/`：手绘可视化技能（`hand-drawn-diagrams`）。
+- `skills/visualization/`：手绘可视化技能（`draw`）。
 - `docs/<bucket>/<skill>.md`：面向人的技能文档页，目录与 `skills/` 下的 bucket 对应。
 - `scripts/validate_skillset.py`：结构校验脚本。
+- `tests/`：校验器、安装脚本与评测脚手架单元测试。
+- `evals/`：维护者盲测微仓库夹具与不变量评分器（不随 `install.sh` 安装）。
 - `install.sh`：安装到本地 Agent skill 目录的统一入口。
 - `sources.lock.json`：上游来源的 commit 与引入文件记录。
 
@@ -53,6 +55,9 @@
 
 ```bash
 python3 scripts/validate_skillset.py
+python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s skills/visualization/draw/scripts -p "test_*.py" -v
+cd skills/presentation/huawei-ppt && npm test
 ```
 
 校验覆盖：frontmatter、唯一名称、调用策略、根 README 与 bucket README 链接、docs 文档页及四节结构、附件链接、本机绝对路径和上游来源文件。两个视觉 Skill 还需运行真实渲染示例，不能只依赖静态检查。

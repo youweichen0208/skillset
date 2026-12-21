@@ -11,15 +11,16 @@
         "skills/engineering/tdd/mocking.md",
         "skills/engineering/tdd/agents/openai.yaml"
       ],
-      "originalImportRevision": "unknown; supplied by lean-skills-5skills-v2.zip"
+      "originalImportRevision": "unknown; supplied by lean-skills-5skills-v2.zip",
+      "localNotes": "Added concise Chinese trigger keywords to skills/engineering/tdd/SKILL.md description for bilingual model-invocation recall."
     }
   },
   "localSkills": [
-    "skills/engineering/evidence-answer",
-    "skills/engineering/design-align",
-    "skills/engineering/diagnosing-bugs",
+    "skills/engineering/ask",
+    "skills/engineering/spec",
+    "skills/engineering/bug-fix",
     "skills/engineering/feat",
     "skills/presentation/huawei-ppt",
-    "skills/visualization/hand-drawn-diagrams"
+    "skills/visualization/draw"
   ]
 }

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "modelInvokedSkills": [
+    "tdd",
+    "huawei-ppt",
+    "draw"
+  ],
+  "cases": [
+    {
+      "id": "tdd-zh-direct",
+      "category": "positive-direct",
+      "prompt": "用测试驱动开发的方式实现订单折扣计算，先写失败测试再补最小实现。",
+      "expected": ["tdd"],
+      "forbidden": ["huawei-ppt", "draw"]
+    },
+    {
+      "id": "tdd-en-direct",
+      "category": "positive-direct",
+      "prompt": "Let's add refund validation with a red-green-refactor loop and integration tests at the public API seam.",
+      "expected": ["tdd"],
+      "forbidden": ["huawei-ppt", "draw"]
+    },
+    {
+      "id": "tdd-zh-paraphrase",
+      "category": "positive-paraphrase",
+      "prompt": "修这个计费边界问题时，先补一条能稳定复现失败的回归用例，确认跑红后再改逻辑。",
+      "expected": ["tdd"],
+      "forbidden": ["huawei-ppt", "draw"]
+    },
+    {
+      "id": "ppt-zh-direct",
+      "category": "positive-direct",
+      "prompt": "帮我把这份检索系统设计整理成一版华为红风格的技术评审 PPTX，包含架构页、时序页和验证证据页。",
+      "expected": ["huawei-ppt"],
+      "forbidden": ["draw", "tdd"]
+    },
+    {
+      "id": "ppt-zh-paraphrase",
+      "category": "positive-paraphrase",
+      "prompt": "下周架构评审需要一份 16:9 汇报幻灯片，每页用结论式标题加图解说明双可用区部署和指标目标。",
+      "expected": ["huawei-ppt"],
+      "forbidden": ["draw", "tdd"]
+    },
+    {
+      "id": "diagram-zh-direct",
+      "category": "positive-direct",
+      "prompt": "把这 4 个审批步骤画成一张中文手绘流程图，导出 SVG 和 PNG 方便贴到周报里。",
+      "expected": ["draw"],
+      "forbidden": ["huawei-ppt", "tdd"]
+    },
+    {
+      "id": "disambig-single-arch-diagram",
+      "category": "disambiguation",
+      "prompt": "帮我画一张订单与支付系统的手账风分层架构配图，导出 PNG 放进技术博客。",
+      "expected": ["draw"],
+      "forbidden": ["huawei-ppt", "tdd"]
+    },
+    {
+      "id": "disambig-deck-with-arch",
+      "category": "disambiguation",
+      "prompt": "把我们的订单与支付系统架构做成 8 页技术答辩演示文稿，输出可编辑 PPTX 文件。",
+      "expected": ["huawei-ppt"],
+      "forbidden": ["draw", "tdd"]
+    },
+    {
+      "id": "neg-typo-fix",
+      "category": "negative-control",
+      "prompt": "帮我把 README.md 里的三个错别字改掉，不需要动任何代码。",
+      "expected": [],
+      "forbidden": ["tdd", "huawei-ppt", "draw"]
+    },
+    {
+      "id": "neg-explain-error",
+      "category": "negative-control",
+      "prompt": "解释一下 Python 里 ModuleNotFoundError 和 ImportError 的区别。",
+      "expected": [],
+      "forbidden": ["tdd", "huawei-ppt", "draw"]
+    }
+  ]
+}

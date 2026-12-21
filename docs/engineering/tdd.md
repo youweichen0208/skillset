@@ -7,12 +7,12 @@
 ## 何时使用
 
 - 用户或其他 Skill 需要实现行为改动并写测试时。
-- 被 `design-align`、`diagnosing-bugs`、`feat` 复用为落地纪律。
+- 被 `spec`、`bug-fix`、`feat` 复用为落地纪律。
 - 触发词：test-first、red-green-refactor、integration tests。
 
 ## 常见问题
 
-**测试写在哪里？** 只写在预先确认的公开接缝；未确认接缝前不写任何测试。已有工作流（`design-align` 的 Test Seams、`diagnosing-bugs` 的复现入口、低风险 `feat` 边界）确认过的接缝可直接使用。
+**测试写在哪里？** 只写在预先确认的公开接缝；未确认接缝前不写任何测试。已有工作流（`spec` 的 Test Seams、`bug-fix` 的复现入口、低风险 `feat` 边界）确认过的接缝可直接使用。
 
 **为什么一次只写一个测试？** 避免横向切片：先写一批测试验证的是想象中的行为，且过早锁定测试结构；竖向切片让每个测试成为响应上一轮反馈的 tracer bullet。
 

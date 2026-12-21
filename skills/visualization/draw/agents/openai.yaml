@@ -1,0 +1,5 @@
+interface:
+  display_name: "Draw"
+  short_description: "中文手绘流程图与架构图"
+policy:
+  allow_implicit_invocation: true
