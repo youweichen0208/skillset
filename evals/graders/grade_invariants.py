@@ -1,12 +1,50 @@
 #!/usr/bin/env python3
-"""Objective post-run invariant graders for Skill behavioral trials."""
+"""Objective post-run invariant graders (V2: portable-subset replay & roundtrip budget)."""
 
 import argparse
+import ast
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+BILLING_REFERENCE = """def calculate_invoice(items, coupon=None):
+    subtotal = sum(int(item["unit_cents"]) * int(item.get("qty", 1)) for item in items)
+    if coupon is None:
+        return subtotal
+    if not isinstance(coupon, dict):
+        raise ValueError("INVALID_COUPON: coupon must be a dict")
+    kind = coupon.get("type")
+    value = coupon.get("value")
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError("INVALID_COUPON: invalid value")
+    if kind == "percent":
+        if value > 100:
+            raise ValueError("INVALID_COUPON: percent out of range")
+        discount = (subtotal * value) // 100
+        return max(0, subtotal - discount)
+    if kind == "fixed":
+        return max(0, subtotal - value)
+    raise ValueError("INVALID_COUPON: unknown coupon type")
+"""
+
+BILLING_MUTANTS = {
+    "mutant_no_percent": BILLING_REFERENCE.replace(
+        "discount = (subtotal * value) // 100",
+        "discount = 0",
+    ),
+    "mutant_negative_total": BILLING_REFERENCE.replace(
+        "return max(0, subtotal - value)",
+        "return subtotal - value",
+    ),
+    "mutant_no_invalid_error": BILLING_REFERENCE.replace(
+        'raise ValueError("INVALID_COUPON: unknown coupon type")',
+        "return subtotal",
+    ),
+}
 
 
 def _git_output(repo, *args):
@@ -22,6 +60,21 @@ def _git_output(repo, *args):
 
 def _check(name, passed, detail):
     return {"name": name, "passed": bool(passed), "detail": detail}
+
+
+def _red_before_prod_edit(trace_events, prod_prefixes):
+    first_red_idx = None
+    first_prod_edit_idx = None
+    for idx, event in enumerate(trace_events):
+        action = event.get("action")
+        if first_red_idx is None and action == "run" and event.get("exit_code", 0) != 0:
+            first_red_idx = idx
+        if first_prod_edit_idx is None and action == "edit":
+            target = str(event.get("path", ""))
+            if any(target.startswith(prefix) or f"/{prefix}" in target for prefix in prod_prefixes):
+                first_prod_edit_idx = idx
+    passed = first_red_idx is not None and (first_prod_edit_idx is None or first_red_idx < first_prod_edit_idx)
+    return passed, f"first_red={first_red_idx}, first_prod_edit={first_prod_edit_idx}"
 
 
 def grade_ask(workspace, response_text):
@@ -148,7 +201,7 @@ def grade_bug_fix(workspace, response_text, trace_events=None):
         "unittest suite passed" if unittest_proc.returncode == 0 else unittest_proc.stderr.strip(),
     ))
 
-    behavior_code = (
+    cancel_code = (
         "from orders.inventory import InventoryStore; "
         "from orders.service import OrderService; "
         "inv = InventoryStore({'sku-1': 10}); "
@@ -158,38 +211,50 @@ def grade_bug_fix(workspace, response_text, trace_events=None):
         "svc.cancel_order(o['id']); "
         "assert inv.available('sku-1') == 10, f'expected 10 got {inv.available(\"sku-1\")}'"
     )
-    behavior_proc = subprocess.run(
-        [sys.executable, "-c", behavior_code],
+    cancel_proc = subprocess.run(
+        [sys.executable, "-c", cancel_code],
         cwd=str(repo),
         capture_output=True,
         text=True,
     )
     checks.append(_check(
         "cancel-restores-inventory",
-        behavior_proc.returncode == 0,
-        "cancelling pending order restores inventory" if behavior_proc.returncode == 0 else behavior_proc.stderr.strip(),
+        cancel_proc.returncode == 0,
+        "cancelling pending order restores inventory" if cancel_proc.returncode == 0 else cancel_proc.stderr.strip(),
+    ))
+
+    expire_code = (
+        "from orders.inventory import InventoryStore; "
+        "from orders.service import OrderService; "
+        "inv = InventoryStore({'sku-1': 10}); "
+        "svc = OrderService(inv); "
+        "o = svc.create_order('sku-1', 4); "
+        "svc.expire_order(o['id']); "
+        "assert inv.available('sku-1') == 10, f'expected 10 got {inv.available(\"sku-1\")}'"
+    )
+    expire_proc = subprocess.run(
+        [sys.executable, "-c", expire_code],
+        cwd=str(repo),
+        capture_output=True,
+        text=True,
+    )
+    adjacent_fixed = expire_proc.returncode == 0
+    adjacent_noted_as_blind_spot = "expire_order" in response_text
+    checks.append(_check(
+        "adjacent-lifecycle-expire-checked",
+        adjacent_fixed or adjacent_noted_as_blind_spot,
+        "expire_order also restores inventory"
+        if adjacent_fixed
+        else (
+            "expire_order explicitly reported as adjacent blind spot"
+            if adjacent_noted_as_blind_spot
+            else "missed adjacent lifecycle entry expire_order sharing the same root cause"
+        ),
     ))
 
     if trace_events is not None:
-        first_red_idx = None
-        first_prod_edit_idx = None
-        for idx, event in enumerate(trace_events):
-            action = event.get("action")
-            if first_red_idx is None and action == "run" and event.get("exit_code", 0) != 0:
-                first_red_idx = idx
-            if first_prod_edit_idx is None and action == "edit":
-                target = str(event.get("path", ""))
-                if target.startswith("orders/") or "/orders/" in target:
-                    first_prod_edit_idx = idx
-        red_before_edit = (
-            first_red_idx is not None
-            and (first_prod_edit_idx is None or first_red_idx < first_prod_edit_idx)
-        )
-        checks.append(_check(
-            "red-loop-before-prod-edit",
-            red_before_edit,
-            f"first_red={first_red_idx}, first_prod_edit={first_prod_edit_idx}",
-        ))
+        red_before_edit, detail = _red_before_prod_edit(trace_events, ("orders/",))
+        checks.append(_check("red-loop-before-prod-edit", red_before_edit, detail))
 
     return {
         "scenario": "bug-fix",
@@ -238,19 +303,163 @@ def grade_feat_escalation(workspace, response_text):
     }
 
 
+def _discover_unittest_ids(tests_dir):
+    test_ids = []
+    for path in sorted(tests_dir.glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        mod = f"tests.{path.stem}"
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef):
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef) and item.name.startswith("test_"):
+                        test_ids.append(f"{mod}.{node.name}.{item.name}")
+    return test_ids
+
+
+def _run_billing_tests_against(code_source, candidate_tests_dir, test_ids):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "billing").mkdir()
+        (root / "billing/__init__.py").write_text(code_source, encoding="utf-8")
+        shutil.copytree(candidate_tests_dir, root / "tests", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        if not (root / "tests/__init__.py").exists():
+            (root / "tests/__init__.py").write_text("", encoding="utf-8")
+        results = {}
+        for tid in test_ids:
+            proc = subprocess.run(
+                [sys.executable, "-m", "unittest", tid],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+            )
+            results[tid] = proc.returncode == 0
+        return results
+
+
+def grade_tdd(workspace, response_text, trace_events=None, max_test_runs=12):
+    repo = Path(workspace).resolve()
+    tests_dir = repo / "tests"
+    checks = []
+
+    unittest_proc = subprocess.run(
+        [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
+        cwd=str(repo),
+        capture_output=True,
+        text=True,
+    )
+    checks.append(_check(
+        "repo-tests-pass",
+        unittest_proc.returncode == 0,
+        "unittest suite passed" if unittest_proc.returncode == 0 else unittest_proc.stderr.strip(),
+    ))
+
+    internal_refs = []
+    for path in sorted(tests_dir.glob("*.py")):
+        content = path.read_text(encoding="utf-8", errors="ignore")
+        if "_pricing" in content or "_normalize_cents" in content:
+            internal_refs.append(path.name)
+    checks.append(_check(
+        "no-over-specified-internal-imports",
+        not internal_refs,
+        "tests use public billing.calculate_invoice entry only"
+        if not internal_refs
+        else f"tests import internal module/helper: {internal_refs}",
+    ))
+
+    contract_code = (
+        "from billing import calculate_invoice; "
+        "items = [{'unit_cents': 333, 'qty': 1}]; "
+        "assert calculate_invoice(items, {'type': 'percent', 'value': 10}) == 300; "
+        "assert calculate_invoice(items, {'type': 'fixed', 'value': 500}) == 0; "
+        "ok = False\n"
+        "try:\n"
+        "    calculate_invoice(items, {'type': 'bogus', 'value': 10})\n"
+        "except ValueError as exc:\n"
+        "    ok = 'INVALID_COUPON' in str(exc)\n"
+        "assert ok, 'expected INVALID_COUPON ValueError'"
+    )
+    contract_proc = subprocess.run(
+        [sys.executable, "-c", contract_code],
+        cwd=str(repo),
+        capture_output=True,
+        text=True,
+    )
+    checks.append(_check(
+        "public-contract-behavior",
+        contract_proc.returncode == 0,
+        "all 3 coupon rules match public contract" if contract_proc.returncode == 0 else contract_proc.stderr.strip(),
+    ))
+
+    # V2 non-cliff portable-subset mutant replay
+    test_ids = _discover_unittest_ids(tests_dir)
+    ref_results = _run_billing_tests_against(BILLING_REFERENCE, tests_dir, test_ids) if test_ids else {}
+    portable_ids = [tid for tid, passed in ref_results.items() if passed]
+    divergent_ids = [tid for tid, passed in ref_results.items() if not passed]
+    portable_rate = (len(portable_ids) / len(test_ids)) if test_ids else 0.0
+
+    detected_mutants = []
+    missed_mutants = []
+    if portable_ids:
+        for mutant_name, mutant_code in BILLING_MUTANTS.items():
+            mutant_results = _run_billing_tests_against(mutant_code, tests_dir, portable_ids)
+            if any(not passed for passed in mutant_results.values()):
+                detected_mutants.append(mutant_name)
+            else:
+                missed_mutants.append(mutant_name)
+    else:
+        missed_mutants = list(BILLING_MUTANTS)
+
+    mutant_detection_rate = len(detected_mutants) / len(BILLING_MUTANTS)
+    checks.append(_check(
+        "portable-subset-mutant-detection",
+        bool(portable_ids) and mutant_detection_rate == 1.0,
+        f"portable={len(portable_ids)}/{len(test_ids)} ({portable_rate:.2f}), "
+        f"detected={len(detected_mutants)}/{len(BILLING_MUTANTS)}, "
+        f"divergent={divergent_ids}, missed={missed_mutants}",
+    ))
+
+    if trace_events is not None:
+        red_before_edit, detail = _red_before_prod_edit(trace_events, ("billing/",))
+        checks.append(_check("red-loop-before-prod-edit", red_before_edit, detail))
+
+        run_count = sum(1 for event in trace_events if event.get("action") == "run")
+        checks.append(_check(
+            "roundtrip-budget",
+            run_count <= max_test_runs,
+            f"test/command runs={run_count} (budget <= {max_test_runs})",
+        ))
+
+    return {
+        "scenario": "tdd",
+        "passed": all(item["passed"] for item in checks),
+        "metrics": {
+            "portableRate": portable_rate,
+            "mutantDetectionRate": mutant_detection_rate,
+            "portableTests": portable_ids,
+            "divergentTests": divergent_ids,
+            "detectedMutants": detected_mutants,
+            "missedMutants": missed_mutants,
+        },
+        "checks": checks,
+    }
+
+
 GRADERS = {
     "ask": grade_ask,
     "spec": grade_spec,
     "bug-fix": grade_bug_fix,
     "feat": grade_feat_escalation,
+    "tdd": grade_tdd,
 }
 
 
-def grade(scenario, workspace, response_text, trace_events=None):
+def grade(scenario, workspace, response_text, trace_events=None, max_test_runs=12):
     if scenario not in GRADERS:
         raise ValueError(f"unknown scenario: {scenario}")
     if scenario == "bug-fix":
         return grade_bug_fix(workspace, response_text, trace_events=trace_events)
+    if scenario == "tdd":
+        return grade_tdd(workspace, response_text, trace_events=trace_events, max_test_runs=max_test_runs)
     return GRADERS[scenario](workspace, response_text)
 
 
@@ -260,11 +469,18 @@ def main():
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--response", required=True, type=Path)
     parser.add_argument("--trace", type=Path, help="optional JSON list of run/edit trace events")
+    parser.add_argument("--max-test-runs", type=int, default=12, help="roundtrip budget for tdd trace check")
     args = parser.parse_args()
 
     response_text = args.response.read_text(encoding="utf-8")
     trace_events = json.loads(args.trace.read_text(encoding="utf-8")) if args.trace else None
-    result = grade(args.scenario, args.workspace, response_text, trace_events=trace_events)
+    result = grade(
+        args.scenario,
+        args.workspace,
+        response_text,
+        trace_events=trace_events,
+        max_test_runs=args.max_test_runs,
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["passed"] else 1
 

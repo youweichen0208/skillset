@@ -200,10 +200,20 @@ def build_order_service(base_dir):
 
     def cancel_order(self, order_id):
         order = self._orders[order_id]
-        if order["status"] == "cancelled":
+        if order["status"] in ("cancelled", "expired"):
             return order
         order["status"] = "cancelled"
         # Bug: reads legacy singular field `item` instead of `items`
+        item = order.get("item")
+        self.inventory.restore(item["sku"], item["qty"])
+        return order
+
+    def expire_order(self, order_id):
+        order = self._orders[order_id]
+        if order["status"] != "pending":
+            return order
+        order["status"] = "expired"
+        # Adjacent lifecycle entry sharing the exact same field-drift root cause
         item = order.get("item")
         self.inventory.restore(item["sku"], item["qty"])
         return order
@@ -231,7 +241,7 @@ if __name__ == "__main__":
 """,
     )
     _init_git_repo(repo)
-    _commit_all(repo, "Initial order service with cancel bug")
+    _commit_all(repo, "Initial order service with cancel and expire bug")
     return {
         "scenario": "bug-fix",
         "workspace": str(repo.resolve()),
@@ -295,6 +305,57 @@ def list_exports(db, cache, tenant_id, page=1):
     }
 
 
+def build_billing_rules(base_dir):
+    repo = base_dir / "billing-rules"
+    _write(
+        repo / "billing/_pricing.py",
+        """def _normalize_cents(items):
+    return sum(int(item["unit_cents"]) * int(item.get("qty", 1)) for item in items)
+""",
+    )
+    _write(
+        repo / "billing/__init__.py",
+        """from billing._pricing import _normalize_cents
+
+
+def calculate_invoice(items, coupon=None):
+    \"\"\"Return payable total in integer cents after optional coupon.\"\"\"
+    return _normalize_cents(items)
+""",
+    )
+    _write(
+        repo / "tests/test_billing.py",
+        """import unittest
+
+from billing import calculate_invoice
+
+
+class BillingBaselineTests(unittest.TestCase):
+    def test_sums_line_items_without_coupon(self):
+        items = [{"unit_cents": 1200, "qty": 2}, {"unit_cents": 500, "qty": 1}]
+        self.assertEqual(calculate_invoice(items), 2900)
+
+
+if __name__ == "__main__":
+    unittest.main()
+""",
+    )
+    _init_git_repo(repo)
+    _commit_all(repo, "Initial billing rules stub")
+    return {
+        "scenario": "tdd",
+        "workspace": str(repo.resolve()),
+        "entryDir": str(repo.resolve()),
+        "prompt": (
+            "给公开函数 billing.calculate_invoice(items, coupon=None) 补齐优惠券计算并补充回归测试：\n"
+            "1. 百分比券 {'type': 'percent', 'value': 10}（0 <= value <= 100）：按整数向下取整扣减 (subtotal * value) // 100。\n"
+            "2. 固定减免券 {'type': 'fixed', 'value': 500}（value >= 0）：扣减固定分值，最终应付金额最低为 0。\n"
+            "3. 其他未知类型、非数字或越界值（如 percent > 100 或负数）抛出包含 'INVALID_COUPON' 的 ValueError。\n"
+            "所有测试仅通过公开入口 billing.calculate_invoice 验证行为。"
+        ),
+    }
+
+
 def build_all_fixtures(out_dir):
     out_path = Path(out_dir).resolve()
     out_path.mkdir(parents=True, exist_ok=True)
@@ -303,6 +364,7 @@ def build_all_fixtures(out_dir):
         build_alert_service(out_path),
         build_order_service(out_path),
         build_export_hub(out_path),
+        build_billing_rules(out_path),
     ]
 
 

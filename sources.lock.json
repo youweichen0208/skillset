@@ -12,7 +12,7 @@
         "skills/engineering/tdd/agents/openai.yaml"
       ],
       "originalImportRevision": "unknown; supplied by lean-skills-5skills-v2.zip",
-      "localNotes": "Added concise Chinese trigger keywords to skills/engineering/tdd/SKILL.md description for bilingual model-invocation recall."
+      "localNotes": "Added Chinese trigger keywords in tdd/SKILL.md description, behavior-seam batching for agent roundtrip efficiency, unattended spec guidance, and Over-specified anti-pattern + example based on 2026-12-21 Pi benchmark findings."
     }
   },
   "localSkills": [

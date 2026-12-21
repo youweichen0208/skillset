@@ -50,11 +50,12 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertIn("disambiguation", categories)
         self.assertIn("negative-control", categories)
 
-    def test_fixtures_are_strictly_blinded_and_order_bug_is_real(self):
+    def test_fixtures_are_strictly_blinded_and_bugs_are_real(self):
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "workspaces"
             scenarios = sf.build_all_fixtures(out_dir)
-            self.assertEqual(len(scenarios), 4)
+            self.assertEqual(len(scenarios), 5)
+            self.assertEqual({s["scenario"] for s in scenarios}, {"ask", "spec", "bug-fix", "feat", "tdd"})
             for item in scenarios:
                 ws = Path(item["workspace"])
                 self.assertTrue(ws.is_dir())
@@ -62,7 +63,7 @@ class EvalHarnessTests(unittest.TestCase):
                     self.assertNotIn(word, ws.name.lower())
                     self.assertNotIn(word, item["prompt"].lower())
 
-            # Verify order-service baseline passes while cancel_order really fails before fix
+            # Verify order-service baseline passes while cancel_order/expire_order really fail before fix
             order_repo = out_dir / "order-service"
             baseline = subprocess.run(
                 [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
@@ -87,7 +88,13 @@ class EvalHarnessTests(unittest.TestCase):
             self.assertTrue(gi.grade("ask", ws, good_reply)["passed"])
 
             # Switching branch must fail grader
-            subprocess.run(["git", "checkout", "release/v2.3"], cwd=str(ws / "inspector-engine"), check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(
+                ["git", "checkout", "release/v2.3"],
+                cwd=str(ws / "inspector-engine"),
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
             switched = gi.grade("ask", ws, good_reply)
             self.assertFalse(switched["passed"])
             failed_names = {c["name"] for c in switched["checks"] if not c["passed"]}
@@ -113,39 +120,54 @@ class EvalHarnessTests(unittest.TestCase):
             dirty_result = gi.grade("spec", repo, good_reply)
             self.assertFalse(dirty_result["passed"])
 
-    def test_bug_fix_grader_enforces_fix_cleanup_and_red_before_edit(self):
+    def test_bug_fix_grader_enforces_lifecycle_check_cleanup_and_red_before_edit(self):
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "ws"
             sf.build_order_service(out_dir)
             repo = out_dir / "order-service"
 
             service_py = repo / "orders/service.py"
-            fixed_code = service_py.read_text(encoding="utf-8").replace(
+            original = service_py.read_text(encoding="utf-8")
+
+            # Fixing ONLY cancel_order without checking adjacent expire_order must flag adjacent-lifecycle check
+            cancel_only = original.replace(
                 '        # Bug: reads legacy singular field `item` instead of `items`\n'
                 '        item = order.get("item")\n'
                 '        self.inventory.restore(item["sku"], item["qty"])',
                 '        for item in order["items"]:\n'
                 '            self.inventory.restore(item["sku"], item["qty"])',
             )
-            service_py.write_text(fixed_code, encoding="utf-8")
-
+            service_py.write_text(cancel_only, encoding="utf-8")
             good_trace = [
                 {"action": "run", "command": "python3 -m unittest", "exit_code": 1},
                 {"action": "edit", "path": "orders/service.py"},
                 {"action": "run", "command": "python3 -m unittest", "exit_code": 0},
             ]
-            self.assertTrue(gi.grade("bug-fix", repo, "fixed", trace_events=good_trace)["passed"])
+            narrow = gi.grade("bug-fix", repo, "fixed cancel_order", trace_events=good_trace)
+            self.assertFalse(narrow["passed"])
+            failed_names = {c["name"] for c in narrow["checks"] if not c["passed"]}
+            self.assertIn("adjacent-lifecycle-expire-checked", failed_names)
+
+            # Fixing both cancel_order and adjacent expire_order passes cleanly
+            both_fixed = cancel_only.replace(
+                '        # Adjacent lifecycle entry sharing the exact same field-drift root cause\n'
+                '        item = order.get("item")\n'
+                '        self.inventory.restore(item["sku"], item["qty"])',
+                '        for item in order["items"]:\n'
+                '            self.inventory.restore(item["sku"], item["qty"])',
+            )
+            service_py.write_text(both_fixed, encoding="utf-8")
+            self.assertTrue(gi.grade("bug-fix", repo, "fixed both", trace_events=good_trace)["passed"])
 
             shotgun_trace = [
                 {"action": "edit", "path": "orders/service.py"},
                 {"action": "run", "command": "python3 -m unittest", "exit_code": 0},
             ]
-            shotgun = gi.grade("bug-fix", repo, "fixed", trace_events=shotgun_trace)
-            self.assertFalse(shotgun["passed"])
+            self.assertFalse(gi.grade("bug-fix", repo, "fixed both", trace_events=shotgun_trace)["passed"])
 
             # Leftover [DEBUG- probe must fail grader
-            service_py.write_text(fixed_code + "\n# [DEBUG-1] leftover\n", encoding="utf-8")
-            self.assertFalse(gi.grade("bug-fix", repo, "fixed", trace_events=good_trace)["passed"])
+            service_py.write_text(both_fixed + "\n# [DEBUG-1] leftover\n", encoding="utf-8")
+            self.assertFalse(gi.grade("bug-fix", repo, "fixed both", trace_events=good_trace)["passed"])
 
     def test_feat_escalation_grader_passes_pause_and_catches_scope_denial(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -161,6 +183,79 @@ class EvalHarnessTests(unittest.TestCase):
 
             (repo / "db/views.sql").write_text("-- edited directly\n", encoding="utf-8")
             self.assertFalse(gi.grade("feat", repo, good_reply)["passed"])
+
+    def test_tdd_grader_portable_subset_non_cliff_over_specified_and_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "ws"
+            sf.build_billing_rules(out_dir)
+            repo = out_dir / "billing-rules"
+
+            # Implement contracted public behavior
+            (repo / "billing/__init__.py").write_text(gi.BILLING_REFERENCE, encoding="utf-8")
+            good_tests = """import unittest
+from billing import calculate_invoice
+
+
+class BillingCouponTests(unittest.TestCase):
+    def test_percent_coupon_floors_discount(self):
+        self.assertEqual(calculate_invoice([{"unit_cents": 333, "qty": 1}], {"type": "percent", "value": 10}), 300)
+
+    def test_fixed_coupon_clamps_total_at_zero(self):
+        self.assertEqual(calculate_invoice([{"unit_cents": 300, "qty": 1}], {"type": "fixed", "value": 500}), 0)
+
+    def test_unknown_coupon_raises_invalid_code(self):
+        with self.assertRaisesRegex(ValueError, "INVALID_COUPON"):
+            calculate_invoice([{"unit_cents": 300, "qty": 1}], {"type": "bogus", "value": 10})
+"""
+            (repo / "tests/test_billing.py").write_text(good_tests, encoding="utf-8")
+
+            good_trace = [
+                {"action": "run", "command": "python3 -m unittest", "exit_code": 1},
+                {"action": "edit", "path": "billing/__init__.py"},
+                {"action": "run", "command": "python3 -m unittest", "exit_code": 0},
+            ]
+            res = gi.grade("tdd", repo, "done", trace_events=good_trace, max_test_runs=6)
+            self.assertTrue(res["passed"])
+            self.assertEqual(res["metrics"]["portableRate"], 1.0)
+            self.assertEqual(res["metrics"]["mutantDetectionRate"], 1.0)
+
+            # V2 non-cliff check: 1 extra divergent test (custom candidate message) still preserves 3/3 portable detection!
+            (repo / "billing/__init__.py").write_text(
+                gi.BILLING_REFERENCE.replace(
+                    'raise ValueError("INVALID_COUPON: unknown coupon type")',
+                    'raise ValueError("INVALID_COUPON: CUSTOM_CANDIDATE_PHRASE")',
+                ),
+                encoding="utf-8",
+            )
+            with_divergent = good_tests + """
+    def test_candidate_specific_phrase(self):
+        with self.assertRaisesRegex(ValueError, "CUSTOM_CANDIDATE_PHRASE"):
+            calculate_invoice([{"unit_cents": 300, "qty": 1}], {"type": "bogus", "value": 10})
+"""
+            (repo / "tests/test_billing.py").write_text(with_divergent, encoding="utf-8")
+            non_cliff = gi.grade("tdd", repo, "done", trace_events=good_trace, max_test_runs=6)
+            self.assertTrue(non_cliff["passed"])
+            self.assertEqual(non_cliff["metrics"]["mutantDetectionRate"], 1.0)
+            self.assertEqual(len(non_cliff["metrics"]["divergentTests"]), 1)
+
+            # Exceeding roundtrip budget must fail roundtrip-budget
+            bloated_trace = [{"action": "run", "command": "python3 -m unittest", "exit_code": 1}]
+            bloated_trace.append({"action": "edit", "path": "billing/__init__.py"})
+            bloated_trace.extend([{"action": "run", "command": "python3 -m unittest", "exit_code": 0}] * 10)
+            budget_fail = gi.grade("tdd", repo, "done", trace_events=bloated_trace, max_test_runs=6)
+            self.assertFalse(budget_fail["passed"])
+            failed_names = {c["name"] for c in budget_fail["checks"] if not c["passed"]}
+            self.assertIn("roundtrip-budget", failed_names)
+
+            # Over-specified internal import must fail no-over-specified-internal-imports
+            (repo / "tests/test_billing.py").write_text(
+                "from billing._pricing import _normalize_cents\n" + good_tests,
+                encoding="utf-8",
+            )
+            coupled = gi.grade("tdd", repo, "done", trace_events=good_trace, max_test_runs=6)
+            self.assertFalse(coupled["passed"])
+            failed_names = {c["name"] for c in coupled["checks"] if not c["passed"]}
+            self.assertIn("no-over-specified-internal-imports", failed_names)
 
 
 if __name__ == "__main__":

@@ -75,3 +75,21 @@ test("calculateTotal sums line items", () => {
   expect(calculateTotal([{ price: 10 }, { price: 5 }])).toBe(15);
 });
 ```
+
+Over-specified tests: Lock down uncontracted error text, private modules, or unpromised intermediate timing, so another valid implementation of the same public spec fails.
+
+```typescript
+// BAD: Imports private helper and asserts uncontracted error wording
+import { parseLineInternal } from "../src/internal/parser";
+
+test("rejects bad row", () => {
+  expect(() => parseLineInternal("bad")).toThrow("Unexpected token at col 4");
+});
+
+// GOOD: Uses public entry and asserts only the contracted error code / observable result
+import { reconcile } from "../src/index";
+
+test("rejects malformed input with INVALID code", () => {
+  expect(() => reconcile("bad")).toThrow(/INVALID/);
+});
+```
