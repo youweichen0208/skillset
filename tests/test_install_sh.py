@@ -12,6 +12,7 @@ EXPECTED_SKILLS = (
     "bug-fix",
     "feat",
     "tdd",
+    "walkthrough",
     "huawei-ppt",
     "draw",
 )

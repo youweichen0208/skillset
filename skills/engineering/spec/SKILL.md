@@ -40,6 +40,6 @@ disable-model-invocation: true
 - **写代码前硬门禁**：动业务源码前**先加载 `tdd` skill**，沿已确认 Test Seams 按行为接缝竖向切片（每接缝写 1–3 条失败测试并直接运行确认变红 → 拿真实红灯后再写最小实现跑绿 → 全部跑绿后按需轻量清理并重跑）。
 - **唯一降级例外**：仅纯样式、静态文案、声明式配置或无测试运行器时，先说明原因再改用类型检查/构建/冒烟验证。
 
-完成条件：每个逻辑步骤先红后绿，所有已确认 Test Seams 与验证命令真实通过并贴出输出。
+完成条件：每个逻辑步骤先红后绿，所有已确认 Test Seams 与验证命令真实通过；完成后**调用 `walkthrough` skill 输出改动总览与验证证据报告**。
 
-*(按需查阅：仅在需要排版骨架或反模式对照时再读 [references/plan-template.md](references/plan-template.md) 或 [examples.md](examples.md)，常规对齐无需预先打开。)*
+*(按需查阅：需要排版骨架或反模式对照时再读 [references/plan-template.md](references/plan-template.md) 或 [examples.md](examples.md)，常规对齐无需预读。)*

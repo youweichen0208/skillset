@@ -12,6 +12,7 @@ SKILLS=(
   "skills/engineering/bug-fix"
   "skills/engineering/feat"
   "skills/engineering/tdd"
+  "skills/engineering/walkthrough"
   "skills/presentation/huawei-ppt"
   "skills/visualization/draw"
 )

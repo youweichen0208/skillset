@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-- `skills/engineering/`：日常代码工作流技能（`ask`、`spec`、`bug-fix`、`feat`、`tdd`）。
+- `skills/engineering/`：日常代码工作流技能（`ask`、`spec`、`bug-fix`、`feat`、`tdd`、`walkthrough`）。
 - `skills/presentation/`：技术演示与汇报技能（`huawei-ppt`）。
 - `skills/visualization/`：手绘可视化技能（`draw`）。
 - `docs/<bucket>/<skill>.md`：面向人的技能文档页，目录与 `skills/` 下的 bucket 对应。

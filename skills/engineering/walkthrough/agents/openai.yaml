@@ -1,0 +1,5 @@
+interface:
+  display_name: "Walkthrough"
+  short_description: "代码改动后的 Antigravity 风格交付与验证报告"
+policy:
+  allow_implicit_invocation: true
