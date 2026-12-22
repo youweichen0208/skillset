@@ -33,7 +33,7 @@
 
 ## Proposed Changes
 
-*(复杂状态流转时，可在此放 1 张 ≤ 15 行的 `mermaid` 流程图)*
+*(配图分级：简单状态流转放 1 张 ≤ 15 行 `mermaid` 图；多层架构/复杂改造或正式 Artifact 评审调用 `draw` skill 渲染手绘 PNG 到 Artifact 目录并嵌入，不污染业务仓库)*
 
 ### <模块 / 分层 / Track A 名称>
 

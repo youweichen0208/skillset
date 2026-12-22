@@ -15,6 +15,7 @@
 | 边界清晰的小改动 | [`feat`](./feat.md) |
 | 先查证据不改代码 | [`ask`](./ask.md) |
 | 计划确认后的测试纪律 | [`tdd`](./tdd.md) |
+| 多层架构或正式评审配图 | [`draw`](../visualization/draw.md) |
 
 ## 常见问题
 

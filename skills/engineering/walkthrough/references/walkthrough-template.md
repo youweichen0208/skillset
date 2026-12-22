@@ -32,9 +32,9 @@
 | 单元测试 | `npm test` | **12 / 12 PASSED**（0.8s） |
 | 类型与构建 | `npm run typecheck && npm run build` | **PASSED** |
 
-### （可选，仅涉及 UI / 视觉渲染时保留）视觉 / 交互验收
+### （可选，UI / 视觉渲染或多阶段架构重构时保留）视觉 / 架构验收
 
-以下图片均由改造后的真实脚本/页面渲染并逐张核查：
+以下图片均由改造后的真实脚本/页面或 `draw` skill 渲染（仅写入 Artifact 目录或用户指定路径）并逐张核查：
 
 ````carousel
 ![验收说明 1](</abs/path/to/artifact/verify_1.png>)

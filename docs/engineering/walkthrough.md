@@ -16,6 +16,7 @@
 | 写业务代码前的红绿纪律 | [`tdd`](./tdd.md) |
 | 复杂需求先对齐方案与接缝 | [`spec`](./spec.md) |
 | 纯只读查证（禁止触发 `walkthrough`） | [`ask`](./ask.md) |
+| 多阶段架构重构配图 | [`draw`](../visualization/draw.md) |
 
 ## 常见问题
 

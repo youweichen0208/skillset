@@ -25,7 +25,7 @@ disable-model-invocation: true
 2. **`## User Review Required`**：
    - `> [!IMPORTANT]` 置顶待拍板决策（1–3 项，附选项、`(推荐)` 与一句话理由；已全部对齐则改为已确认边界摘要）。
    - `> [!WARNING]` 写清 **明确不做（Non-goals / 红线）**，防过度设计或破坏性变更。
-3. **`## Proposed Changes`**：按模块或独立 Track 分组，用 `[NEW]` / `[MODIFY]` / `[DELETE]` 标出核心文件与**意图级改动**（每项 2–5 行说清问题、改什么与不动什么；复杂流转附 1 张极简 `mermaid` 图）。**严禁**贴实现伪代码、字段类型表或逐行流水账。
+3. **`## Proposed Changes`**：按模块或独立 Track 分组，用 `[NEW]` / `[MODIFY]` / `[DELETE]` 标出核心文件与**意图级改动**（每项 2–5 行说清问题、改什么与不动什么）。配图按需分级：简单状态流转附 1 张极简 `mermaid`；多层架构、复杂系统改造或需正式评审的 Artifact 计划（或用户要求配图时），调用 **`draw` skill** 生成手绘 PNG 嵌入（产物仅写入 Artifact 目录或用户指定路径，绝不污染业务仓库）。**严禁**贴实现伪代码、字段类型表或逐行流水账。
 4. **`## Verification Plan`**：
    - **Test Seams**：3–6 条公开边界验收条件，注明每条**抓什么、漏什么**（确认后交给 `tdd`）。
    - **Automated Tests**：列出具体执行的自动化测试/校验命令。
