@@ -34,7 +34,7 @@
 
 ---
 
-## 2. 设计产出：官僚长文档 vs 精简 5 节设计
+## 2. 设计产出：官僚长文档 vs Antigravity 4 节意图计划
 
 场景：给巡检模块设计“定时/手动触发 + 告警静音”。
 
@@ -47,24 +47,40 @@
 > | `check_key` | `VARCHAR(64)` | UNIQUE | 检查项键名 |
 > | `fail_streak` | `INT` | - | 连续失败次数 |
 >
-> ### 文件修改清单
-> 1. 修改 `src/jobs/inspector.ts`：新增 `runInspection(mode: 'auto' | 'manual')` 方法……
-> 2. 新建 `src/jobs/mute_manager.ts`：实现 `isMuted(key: string, now: number): boolean`……
-> （*通篇 300 行伪代码，却没说清“手动触发到底改不改失败计数”和“明确不做哪些事”*）
+> ### 详细代码实现清单
+> 1. 修改 `src/jobs/inspector.ts`：第 42 行新增 `if (mode === 'auto') { ... }`（*贴出 120 行实现伪代码*）
+> 2. 新建 `src/jobs/mute_manager.ts`：实现 `isMuted(key: string, now: number): boolean`（*贴出完整类代码*）
+> （*通篇 300 行伪代码与字段表，却没置顶说清“手动触发到底改不改失败计数”和“明确不做哪些事”*）
 
 危险信号：
-- 写满字段类型表、函数签名、伪代码和逐文件改动清单——代码一改立刻过期。
-- 漏掉了最值钱的“明确不做（Non-goals）”和业务级流程图。
+- 写满字段类型表、大段实现伪代码和逐行流水账——代码一改立刻过期。
+- 漏掉了最值钱的 `User Review Required`（关键取舍与明确不做 Non-goals）和公开验收边界。
 
 ### 好例子（GOOD）
 
-> 1. **背景与目标 (Why)**：替代人工盯盘，及时发现服务异常并通知群里，同时挡掉闪断和重复刷屏。
-> 2. **范围与明确不做**：
->    - 做：定时 + 手动巡检、普通连挂 2 次报 / 严重 1 次报、首报→静音提醒→恢复通知。
->    - **明确不做**：一期不做按模块分人、值班排班、运行中动态升降级、任务排队。
-> 3. **核心链路**：（一张 10~15 行 Mermaid 流程图，画清互斥拦截、手动只看不改状态、自动告警与恢复分支）
-> 4. **关键取舍**：手动巡检不发告警也不改自动计数，避免排查时反复点击干扰真实告警状态。
-> 5. **测试与异常边界 (Test Seams)**：（见下方第 3 节）
+> ### Goal Description
+> 替代人工盯盘，及时发现服务异常并通知飞书群，同时挡掉单次闪断与持续刷屏。
+>
+> ### User Review Required
+> > [!IMPORTANT]
+> > 已确认关键取舍：手动巡检不发告警也不改自动连续失败计数，避免排查时反复点击干扰线上告警节奏。
+> >
+> > [!WARNING]
+> > **明确不做（Non-goals）**：一期不做按模块分人、值班排班、运行中动态升降级与任务排队。
+>
+> ### Proposed Changes
+> *(附一张 10 行 Mermaid 流程图：画清并发互斥、手动只读分支、自动告警与恢复分支)*
+> - **`[MODIFY] src/jobs/inspector.ts`**：为公开巡检入口增加 `mode: "auto" | "manual"` 分支；`manual` 路径保持只读不触发通知与计数变更。
+> - **`[NEW] src/jobs/mute-policy.ts`**：封装“普通连挂 2 次报 / 严重 1 次报 → 静音提醒 → 恢复通知”的状态判定，供 `inspector` 调用。
+>
+> ### Verification Plan
+> - **Test Seams**：（见下方第 3 节）
+> - **Automated Tests**：`npm test -- tests/inspector.test.ts` 与 `npm run typecheck`。
+
+好在哪：
+- 用 `User Review Required` 置顶高亮拍板取舍与 Non-goals，审核者 10 秒抓重点。
+- `[MODIFY]`/`[NEW]` 只写模块职责与意图边界，不塞易过期的伪代码和字段类型表。
+- `Verification Plan` 同时交代公开 Test Seams（交由 `tdd`）和真实执行命令。
 
 ---
 
@@ -90,6 +106,6 @@
 
 - 提问超过 2 轮、每轮超过 3 题，或总量超过 6 题。
 - 问题里塞着未解释的架构黑话，且没给出推荐选项。
-- 设计文档里出现字段类型表、函数签名、伪代码或长篇逐文件改动清单。
-- 没写“明确不做（Non-goals）”就结束设计。
-- 没等用户确认流程图和 Test Seams 就直接动手改代码。
+- 计划里出现大段实现伪代码、数据库字段类型表或逐行代码流水账（而非意图级 `[MODIFY]/[NEW]` 说明）。
+- 没在 `User Review Required` 写清“明确不做（Non-goals）”就结束计划。
+- 没等用户确认计划与 Test Seams 就直接动手改代码。

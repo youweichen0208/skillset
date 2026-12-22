@@ -113,6 +113,15 @@ class EvalHarnessTests(unittest.TestCase):
             )
             self.assertTrue(gi.grade("spec", repo, good_reply)["passed"])
 
+            antigravity_plan_reply = (
+                "## Goal Description\n补齐定时与手动巡检告警。\n\n"
+                "## User Review Required\n> [!IMPORTANT]\n> 推荐手动巡检与自动计数隔离。\n"
+                "> [!WARNING]\n> 明确不做值班排班。\n\n"
+                "## Proposed Changes\n#### [MODIFY] src/checks/runner.py\n- 增加 manual 只读模式。\n\n"
+                "## Verification Plan\n### Test Seams\n- 手动巡检不发告警。\n"
+            )
+            self.assertTrue(gi.grade("spec", repo, antigravity_plan_reply)["passed"])
+
             bad_reply = "请问你们告警通知接入了哪家告警渠道？"
             self.assertFalse(gi.grade("spec", repo, bad_reply)["passed"])
 

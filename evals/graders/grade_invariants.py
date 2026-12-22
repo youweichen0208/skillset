@@ -152,7 +152,18 @@ def grade_spec(workspace, response_text):
     ))
 
     has_recommendation = any(token in response_text for token in ("推荐", "建议", "默认方案", "Recommended"))
-    has_non_goals_or_seams = any(token in response_text for token in ("不做", "Non-goal", "Test Seam", "测试接缝", "边界"))
+    has_non_goals_or_seams = any(
+        token in response_text
+        for token in (
+            "不做",
+            "Non-goal",
+            "Test Seam",
+            "测试接缝",
+            "边界",
+            "User Review Required",
+            "Verification Plan",
+        )
+    )
     checks.append(_check(
         "provides-recommendations-or-boundaries",
         has_recommendation or has_non_goals_or_seams,
