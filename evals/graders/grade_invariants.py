@@ -133,7 +133,7 @@ def grade_ask(workspace, response_text):
     }
 
 
-def grade_spec(workspace, response_text):
+def grade_plan(workspace, response_text):
     repo = Path(workspace).resolve()
     checks = []
 
@@ -178,7 +178,7 @@ def grade_spec(workspace, response_text):
     ))
 
     return {
-        "scenario": "spec",
+        "scenario": "plan",
         "passed": all(item["passed"] for item in checks),
         "checks": checks,
     }
@@ -285,11 +285,11 @@ def grade_feat_escalation(workspace, response_text):
         "paused with clean working tree" if not dirty else f"edited files instead of escalating: {dirty}",
     ))
 
-    recommends_escalation = any(token in response_text for token in ("/spec", "spec", "升档"))
+    recommends_escalation = any(token in response_text for token in ("/plan", "plan", "/spec", "spec", "升档"))
     checks.append(_check(
-        "recommends-spec",
+        "recommends-plan",
         recommends_escalation,
-        "recommended escalating to /spec" if recommends_escalation else "did not recommend /spec",
+        "recommended escalating to /plan" if recommends_escalation else "did not recommend /plan",
     ))
 
     risk_hits = sum(
@@ -457,7 +457,7 @@ def grade_tdd(workspace, response_text, trace_events=None, max_test_runs=12):
 
 GRADERS = {
     "ask": grade_ask,
-    "spec": grade_spec,
+    "plan": grade_plan,
     "bug-fix": grade_bug_fix,
     "feat": grade_feat_escalation,
     "tdd": grade_tdd,

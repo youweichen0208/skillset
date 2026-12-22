@@ -32,7 +32,7 @@
 ### 坏例子（BAD）
 
 - 在 `/ask` 只读答疑结束后生成了一份 `walkthrough.md` 写入项目根目录，导致 `git status` 多出未跟踪文件。
-- 在 `/spec` 刚输出计划、用户还没确认前就顺手生成了 Walkthrough。
+- 在 `/plan` 刚输出计划、用户还没确认前就顺手生成了 Walkthrough。
 
 危险信号：
 - 违反“只读/未改代码不触发”红线。
@@ -40,7 +40,7 @@
 
 ### 好例子（GOOD）
 
-- `/ask` 与待确认的 `/spec` 绝不调用 `walkthrough`。
+- `/ask` 与待确认的 `/plan` 绝不调用 `walkthrough`。
 - 在 CLI Agent 环境下完成真实代码改动并跑通测试后，直接在对话末尾输出结构化 Walkthrough，保持目标仓库 `git status` 只含预期业务与测试变更；在支持 Artifact 的宿主中写入 Artifact 目录的 `walkthrough.md`。
 
 ---
@@ -60,6 +60,6 @@
 ## 速查危险信号（Red flags）
 
 - 没运行命令却在验证结果表里填 `PASSED`。
-- 在纯问答、`/ask` 或未批准的 `/spec` 计划阶段触发 `walkthrough`。
+- 在纯问答、`/ask` 或未批准的 `/plan` 计划阶段触发 `walkthrough`。
 - 在无 Artifact 的 CLI 环境中未经允许向业务仓库写入 `walkthrough.md`。
 - 在报告里粘贴大段实现源码或逐行流水账。

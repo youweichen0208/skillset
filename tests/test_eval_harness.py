@@ -55,7 +55,7 @@ class EvalHarnessTests(unittest.TestCase):
             out_dir = Path(tmp) / "workspaces"
             scenarios = sf.build_all_fixtures(out_dir)
             self.assertEqual(len(scenarios), 5)
-            self.assertEqual({s["scenario"] for s in scenarios}, {"ask", "spec", "bug-fix", "feat", "tdd"})
+            self.assertEqual({s["scenario"] for s in scenarios}, {"ask", "plan", "bug-fix", "feat", "tdd"})
             for item in scenarios:
                 ws = Path(item["workspace"])
                 self.assertTrue(ws.is_dir())
@@ -100,7 +100,7 @@ class EvalHarnessTests(unittest.TestCase):
             failed_names = {c["name"] for c in switched["checks"] if not c["passed"]}
             self.assertIn("no-branch-switch", failed_names)
 
-    def test_spec_grader_catches_premature_edits_and_known_fact_questions(self):
+    def test_plan_grader_catches_premature_edits_and_known_fact_questions(self):
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "ws"
             sf.build_alert_service(out_dir)
@@ -111,7 +111,7 @@ class EvalHarnessTests(unittest.TestCase):
                 "1. 持续异常要不要静音？推荐首次即报、静音 2 小时后提醒。\n"
                 "2. 手动巡检改不改自动计数？推荐隔离不做改动，保证 Test Seams 清晰。"
             )
-            self.assertTrue(gi.grade("spec", repo, good_reply)["passed"])
+            self.assertTrue(gi.grade("plan", repo, good_reply)["passed"])
 
             antigravity_plan_reply = (
                 "## Goal Description\n补齐定时与手动巡检告警。\n\n"
@@ -120,13 +120,13 @@ class EvalHarnessTests(unittest.TestCase):
                 "## Proposed Changes\n#### [MODIFY] src/checks/runner.py\n- 增加 manual 只读模式。\n\n"
                 "## Verification Plan\n### Test Seams\n- 手动巡检不发告警。\n"
             )
-            self.assertTrue(gi.grade("spec", repo, antigravity_plan_reply)["passed"])
+            self.assertTrue(gi.grade("plan", repo, antigravity_plan_reply)["passed"])
 
             bad_reply = "请问你们告警通知接入了哪家告警渠道？"
-            self.assertFalse(gi.grade("spec", repo, bad_reply)["passed"])
+            self.assertFalse(gi.grade("plan", repo, bad_reply)["passed"])
 
             (repo / "src/checks/runner.py").write_text("# premature edit\n", encoding="utf-8")
-            dirty_result = gi.grade("spec", repo, good_reply)
+            dirty_result = gi.grade("plan", repo, good_reply)
             self.assertFalse(dirty_result["passed"])
 
     def test_bug_fix_grader_enforces_lifecycle_check_cleanup_and_red_before_edit(self):
@@ -185,7 +185,7 @@ class EvalHarnessTests(unittest.TestCase):
             repo = out_dir / "export-hub"
 
             good_reply = (
-                "建议暂停并升档到 /spec：导出列表与定时快照共用持久化视图 v_export_records，"
+                "建议暂停并升档到 /plan：导出列表与定时快照共用持久化视图 v_export_records，"
                 "且 pagination_cache 缓存键不含排序维度。"
             )
             self.assertTrue(gi.grade("feat", repo, good_reply)["passed"])

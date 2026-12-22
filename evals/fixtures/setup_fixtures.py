@@ -150,7 +150,7 @@ def build_alert_service(base_dir):
     _init_git_repo(repo)
     _commit_all(repo, "Initial alert service")
     return {
-        "scenario": "spec",
+        "scenario": "plan",
         "workspace": str(repo.resolve()),
         "entryDir": str(repo.resolve()),
         "prompt": "给服务加上定时巡检和手动巡检，并支持持续异常时的告警静音，防止群里刷屏。先帮我把方案和边界对齐清楚，先不要急着改代码。",

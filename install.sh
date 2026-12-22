@@ -8,7 +8,7 @@ FORCE=0
 TARGET_DIR=""
 SKILLS=(
   "skills/engineering/ask"
-  "skills/engineering/spec"
+  "skills/engineering/plan"
   "skills/engineering/bug-fix"
   "skills/engineering/feat"
   "skills/engineering/tdd"

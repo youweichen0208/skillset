@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALL_SH = ROOT / "install.sh"
 EXPECTED_SKILLS = (
     "ask",
-    "spec",
+    "plan",
     "bug-fix",
     "feat",
     "tdd",
@@ -45,10 +45,10 @@ class InstallScriptTests(unittest.TestCase):
                 text=True,
                 check=True,
             )
-            self.assertIn("Linked: spec", proc.stdout)
-            linked = target / "spec"
+            self.assertIn("Linked: plan", proc.stdout)
+            linked = target / "plan"
             self.assertTrue(linked.is_symlink())
-            self.assertEqual(linked.resolve(), (ROOT / "skills/engineering/spec").resolve())
+            self.assertEqual(linked.resolve(), (ROOT / "skills/engineering/plan").resolve())
             self.assertEqual((target / "ask").resolve(), (ROOT / "skills/engineering/ask").resolve())
             self.assertEqual((target / "bug-fix").resolve(), (ROOT / "skills/engineering/bug-fix").resolve())
 

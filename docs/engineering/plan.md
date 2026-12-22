@@ -1,8 +1,8 @@
-# spec
+# plan
 
 ## 功能说明
 
-`/spec` 是写代码前的低摩擦设计对齐与评审流程。它先自主查代码，再用少量高价值问题确认边界与取舍，交付一份 **Antigravity 4 节结构计划**（`Goal Description`、`User Review Required`、`Proposed Changes`、`Verification Plan` 含公开 `Test Seams`），获确认后按 `tdd` 竖向切片落地。
+`/plan` 是写代码前的低摩擦设计对齐与评审流程。它先自主查代码，再用少量高价值问题确认边界与取舍，交付一份 **Antigravity 4 节结构计划**（`Goal Description`、`User Review Required`、`Proposed Changes`、`Verification Plan` 含公开 `Test Seams`），获确认后按 `tdd` 竖向切片落地。
 
 ## 何时使用
 

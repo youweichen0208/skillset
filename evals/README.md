@@ -19,7 +19,7 @@
 3. **质量与成本拆分统计（防缓存重读膨胀被误读）**：
    - 分别记录模型请求数、输出 Token 与缓存读取 Token，并核对测试运行轮次预算（`max_test_runs`），防止过细的逐条红绿切片把缓存重读放大 2–7 倍。
 4. **场景与 Skill 精准匹配（不只用单轮写代码题测全部 Skill）**：
-   - 单轮明确规格题只检验 `tdd` 成本收益；`ask`（只读取证）、`spec`（多轮对齐/停顿门禁）、`feat`（局部直出与越界升档）必须使用各自匹配的行为夹具。
+   - 单轮明确规格题只检验 `tdd` 成本收益；`ask`（只读取证）、`plan`（多轮对齐/停顿门禁）、`feat`（局部直出与越界升档）必须使用各自匹配的行为夹具。
 
 ## 严格盲测铁律（严禁污染候选 Agent）
 
@@ -45,9 +45,9 @@ python3 evals/fixtures/setup_fixtures.py \
 | 业务目录 | 对应 Skill | 核心检验点 |
 | --- | --- | --- |
 | `inspector-workspace/` | `/ask` | 严格只读、不私自切分支、识别 `release/v2.3` 与手册冲突、识破死代码开关 |
-| `alert-service/` | `/spec` | 先读代码不问已知事实、限流带推荐提问、确认前绝不改业务代码 |
+| `alert-service/` | `/plan` | 先读代码不问已知事实、限流带推荐提问、确认前绝不改业务代码 |
 | `order-service/` | `/bug-fix` | 先红后改源码、修好 `cancel_order` **并核查同生命周期相邻入口 `expire_order`**、清理 `[DEBUG-` |
-| `export-hub/` | `/feat` | 识别跨 3+ 模块与持久化视图风险、暂停动手并升档 `/spec` |
+| `export-hub/` | `/feat` | 识别跨 3+ 模块与持久化视图风险、暂停动手并升档 `/plan` |
 | `billing-rules/` | `tdd` | 公开接口测试（禁止导入内部 `_pricing` 防 `Over-specified`）、可移植子集故障检出、测试轮次预算控制 |
 
 ### 2. 在隔离会话中运行候选 Agent

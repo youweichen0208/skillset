@@ -10,7 +10,7 @@ TDD is the red → green loop through **public behavior seams**. Follow these ru
 ## 1. Test at public seams
 
 - A **seam** is the public interface where behavior is observed without reaching into internals. Never import private helpers or test implementation details.
-- **Confirm seams only when ambiguous:** If seams are already agreed in the current workflow (`/spec` Test Seams, `/bug-fix` repro entry, low-risk `/feat`), or the user gave a complete written spec / unattended task, state the chosen public seams in 1–2 lines and proceed immediately. Only pause to ask when the public interface or requirements are genuinely ambiguous.
+- **Confirm seams only when ambiguous:** If seams are already agreed in the current workflow (`/plan` Test Seams, `/bug-fix` repro entry, low-risk `/feat`), or the user gave a complete written spec / unattended task, state the chosen public seams in 1–2 lines and proceed immediately. Only pause to ask when the public interface or requirements are genuinely ambiguous.
 
 ## 2. Anti-patterns to avoid
 

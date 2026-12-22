@@ -9,7 +9,7 @@ skillset/
 ├── skills/
 │   ├── engineering/
 │   │   ├── ask/                # 只读证据核查与版本对齐
-│   │   ├── spec/               # 复杂需求设计对齐与 Test Seams 确认
+│   │   ├── plan/               # 复杂需求设计对齐与 Test Seams 确认
 │   │   ├── bug-fix/            # 失败回路与根因诊断
 │   │   ├── feat/               # 小需求最小实现
 │   │   ├── tdd/                # 可复用的红→绿测试纪律
@@ -36,7 +36,7 @@ skillset/
 | Skill | 调用方式 | 说明 | 文档 |
 | --- | --- | --- | --- |
 | [`ask`](./skills/engineering/ask/SKILL.md) | 仅用户显式调用 | 只读答疑、版本与证据核对 | [docs](./docs/engineering/ask.md) |
-| [`spec`](./skills/engineering/spec/SKILL.md) | 仅用户显式调用 | 复杂需求的设计与 Test Seams 确认 | [docs](./docs/engineering/spec.md) |
+| [`plan`](./skills/engineering/plan/SKILL.md) | 仅用户显式调用 | 复杂需求的设计与 Test Seams 确认 | [docs](./docs/engineering/plan.md) |
 | [`bug-fix`](./skills/engineering/bug-fix/SKILL.md) | 仅用户显式调用 | 先建立失败回路，再诊断修复 | [docs](./docs/engineering/bug-fix.md) |
 | [`feat`](./skills/engineering/feat/SKILL.md) | 仅用户显式调用 | 边界清晰的小需求实现 | [docs](./docs/engineering/feat.md) |
 | [`tdd`](./skills/engineering/tdd/SKILL.md) | 用户或其他 Skill 可调用 | 公开接缝、红绿循环与测试纪律 | [docs](./docs/engineering/tdd.md) |
@@ -52,7 +52,7 @@ skillset/
 
 | 调用方式 | 含义 |
 | --- | --- |
-| 仅用户显式调用 | 只能由用户输入命令触发（`/ask`、`/spec`、`/bug-fix`、`/feat`） |
+| 仅用户显式调用 | 只能由用户输入命令触发（`/ask`、`/plan`、`/bug-fix`、`/feat`） |
 | 用户或模型可调用 | 用户或模型都可以按触发描述主动取用 |
 
 ## 内容与附件约定
