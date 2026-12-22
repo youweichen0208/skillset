@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate skillset structure and links
+        run: python3 scripts/validate_skillset.py
+
+      - name: Run repository unit and eval harness tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run draw diagram script tests
+        run: python3 -m unittest discover -s skills/visualization/draw/scripts -p "test_*.py" -v
+
+      - name: Install and test huawei-ppt scripts
+        working-directory: skills/presentation/huawei-ppt
+        run: |
+          npm ci
+          npm test

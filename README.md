@@ -70,13 +70,19 @@ skillset/
 ## 安装
 
 ```bash
-cd <skillset-root>
-./install.sh                 # 复制安装到 ~/.agents/skills
-./install.sh --link          # 本地开发使用软链接，保持单一来源
+git checkout v1.0.0          # 生产使用推荐锁定已发布版本标签
+./install.sh                 # 默认复制到 ~/.agents/skills（Antigravity / Codex 等）
+./install.sh --link          # 本地开发使用软链接，保持单一权威来源
 ./install.sh ~/.claude/skills
 ```
 
 默认会安装全部 8 个 Skill。已有目标默认跳过；使用 `--force` 前先检查本地修改。
+
+### 生产接入与已知边界
+
+- **Pi / 命令行 Agent**：运行 `pi --no-skills --skill <skillset-root>/skills/engineering` 可精准挂载工程闭环而不受其他第三方技能干扰；无 Artifact 机制的 CLI 环境下，`walkthrough` 默认在对话末尾交付，不往目标 Git 仓库写入未跟踪文件。
+- **跨仓 / 多版本业务项目**：在各业务项目自己的 `AGENTS.md` 中添加 10–15 行 `Source Map` 索引（模板见 [source-map-template.md](./skills/engineering/ask/references/source-map-template.md)），切勿把业务仓库或分支名硬编码进通用 Skill。
+- **视觉技能运行依赖**：首次使用 `huawei-ppt` 前需执行 `cd <skill-dir> && npm ci`；`draw` 导出 PNG 依赖 `rsvg-convert`、ImageMagick 或 macOS `sips`（否则交付 SVG）。版本变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 使用与验证
 
