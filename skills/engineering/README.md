@@ -10,6 +10,7 @@
 - **[plan](./plan/SKILL.md)**：复杂需求的设计对齐与 Test Seams 确认。
 - **[bug-fix](./bug-fix/SKILL.md)**：证据驱动的 Bug 诊断与最小修复。
 - **[feat](./feat/SKILL.md)**：边界清晰的小需求直出。
+- **[init-agents](./init-agents/SKILL.md)**：为新 Workspace 初始化或增量蒸馏自包含 `AGENTS.md`。
 
 ## Model-invoked
 

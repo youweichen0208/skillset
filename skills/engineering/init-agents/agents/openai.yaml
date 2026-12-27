@@ -1,0 +1,5 @@
+interface:
+  display_name: "Init AGENTS.md"
+  short_description: "为新 Workspace 初始化或增量蒸馏自包含 AGENTS.md"
+policy:
+  allow_implicit_invocation: false

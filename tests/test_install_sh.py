@@ -11,6 +11,7 @@ EXPECTED_SKILLS = (
     "plan",
     "bug-fix",
     "feat",
+    "init-agents",
     "tdd",
     "walkthrough",
     "huawei-ppt",

@@ -102,5 +102,18 @@ class ValidateSkillsetTests(unittest.TestCase):
             self.assertIn("skill is not tracked in localSkills or importedFiles: skills/engineering/feat", joined)
 
 
+    def test_init_agents_skill_enforces_self_contained_plan_walkthrough_and_distillation(self):
+        skill_text = (ROOT / "skills/engineering/init-agents/SKILL.md").read_text(encoding="utf-8")
+        template_text = (ROOT / "skills/engineering/init-agents/references/agents-template.md").read_text(encoding="utf-8")
+        self.assertIn("references/agents-template.md", skill_text)
+        self.assertIn("Scope / Non-Goals", skill_text)
+        self.assertIn("Verification Plan", skill_text)
+        self.assertIn("Walkthrough", skill_text)
+        self.assertIn("渐进披露", skill_text)
+        self.assertIn("Scope & Non-Goals", template_text)
+        self.assertIn("验证结果表", template_text)
+        self.assertIn("git diff --check", template_text)
+
+
 if __name__ == "__main__":
     unittest.main()

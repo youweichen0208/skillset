@@ -11,6 +11,7 @@ SKILLS=(
   "skills/engineering/plan"
   "skills/engineering/bug-fix"
   "skills/engineering/feat"
+  "skills/engineering/init-agents"
   "skills/engineering/tdd"
   "skills/engineering/walkthrough"
   "skills/presentation/huawei-ppt"
