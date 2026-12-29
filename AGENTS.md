@@ -4,13 +4,13 @@
 
 ## 目录结构
 
-- `skills/engineering/`：日常代码工作流技能（`ask`、`plan`、`bug-fix`、`feat`、`init-agents`、`tdd`、`walkthrough`）。
 - `skills/presentation/`：技术演示与汇报技能（`huawei-ppt`）。
 - `skills/visualization/`：手绘可视化技能（`draw`）。
+- `integrations/pi/plan-mode/`：独立 Pi plan-mode 扩展，由 `pi install` 或 `--extension` 管理，不随 `install.sh` 安装。
 - `docs/<bucket>/<skill>.md`：面向人的技能文档页，目录与 `skills/` 下的 bucket 对应。
 - `scripts/validate_skillset.py`：结构校验脚本。
-- `tests/`：校验器、安装脚本与评测脚手架单元测试。
-- `evals/`：维护者盲测微仓库夹具与不变量评分器（不随 `install.sh` 安装）。
+- `tests/`：校验器、安装脚本与触发评测单元测试。
+- `evals/`：模型隐式调用触发样本（不随 `install.sh` 安装）。
 - `install.sh`：安装到本地 Agent skill 目录的统一入口。
 - `sources.lock.json`：上游来源的 commit 与引入文件记录。
 

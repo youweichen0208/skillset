@@ -1,12 +1,23 @@
 # Changelog
 
+## v2.0.0 (2026-12-29)
+
+### 破坏性变更
+- 移除 `skills/engineering/` 下的 `ask`、`plan`、`bug-fix`、`feat`、`init-agents`、`tdd` 与 `walkthrough`；`install.sh` 现在只安装 `huawei-ppt` 和 `draw`。
+- 工程 Plan 工作流迁移到独立的 Pi plan-mode 扩展，不再随通用 Skill 安装入口分发。
+
+### 新增与维护
+- 新增 `integrations/pi/plan-mode/`，支持四节 Plan 契约、文件标签步骤提取、执行进度跟踪，以及复合命令的 fail-closed 只读拦截。
+- 精简触发评测与仓库结构校验，保留两个视觉 Skill 的文档、安装和真实渲染验收。
+- `sources.lock.json` 更新为 Pi 上游来源及本地适配记录。
+
 ## v1.0.0 (2026-12-22)
 
 首个生产可用版本基线，包含 **6 个工程工作流 Skill + 2 个视觉生成 Skill**，核心 `SKILL.md` 全员精简且附件按需加载。
 
 ### 正式技能清单（8 Skills）
 - **User-invoked 工程入口（4 个）**：
-  - `ask`：只读证据核查、跨仓版本对齐与 `Source Map` 索引（[source-map-template.md](./skills/engineering/ask/references/source-map-template.md)）。
+  - `ask`：只读证据核查、跨仓版本对齐与 `Source Map` 索引。
   - `plan`：Antigravity 4 节计划对齐（`Goal Description`、`User Review Required`、`Proposed Changes`、`Verification Plan` 含公开 `Test Seams`）、按需 `draw` 分级配图，以及无人值守完整书面规格直出规则。
   - `bug-fix`：证据驱动 tight loop 复现、可证伪假设、同生命周期相邻入口核查与临时 `[DEBUG-` 探针清理。
   - `feat`：边界清晰小需求低摩擦直出，内置共享视图/缓存契约反绕过越界拦截（自动升档 `/plan`）。

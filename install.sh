@@ -7,13 +7,6 @@ MODE="copy"
 FORCE=0
 TARGET_DIR=""
 SKILLS=(
-  "skills/engineering/ask"
-  "skills/engineering/plan"
-  "skills/engineering/bug-fix"
-  "skills/engineering/feat"
-  "skills/engineering/init-agents"
-  "skills/engineering/tdd"
-  "skills/engineering/walkthrough"
   "skills/presentation/huawei-ppt"
   "skills/visualization/draw"
 )

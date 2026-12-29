@@ -5,9 +5,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-USER_INVOKED = {"ask", "plan", "bug-fix", "feat", "init-agents"}
-MODEL_INVOKED = {"tdd", "walkthrough", "huawei-ppt", "draw"}
-BUCKETS = ("engineering", "presentation", "visualization")
+USER_INVOKED = set()
+MODEL_INVOKED = {"huawei-ppt", "draw"}
+BUCKETS = ("presentation", "visualization")
 DOC_SECTIONS = ("## 功能说明", "## 何时使用", "## 常见问题", "## 生效标志")
 LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 INSTALL_SKILLS_BLOCK = re.compile(r"SKILLS=\((.*?)\)", re.DOTALL)

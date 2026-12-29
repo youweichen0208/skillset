@@ -1,27 +1,19 @@
 {
   "sources": {
-    "mattpocock/skills": {
-      "repository": "https://github.com/mattpocock/skills",
-      "reviewedCommit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "reviewedAt": "2026-12-20",
+    "earendil-works/pi": {
+      "repository": "https://github.com/earendil-works/pi",
+      "reviewedCommit": "145f6b3a1f9239e82e587ad60a17290227ae1b55",
+      "reviewedAt": "2026-12-29",
       "license": "MIT",
       "importedFiles": [
-        "skills/engineering/tdd/SKILL.md",
-        "skills/engineering/tdd/tests.md",
-        "skills/engineering/tdd/mocking.md",
-        "skills/engineering/tdd/agents/openai.yaml"
+        "integrations/pi/plan-mode/index.ts",
+        "integrations/pi/plan-mode/utils.ts"
       ],
-      "originalImportRevision": "unknown; supplied by lean-skills-5skills-v2.zip",
-      "localNotes": "Added Chinese trigger keywords in tdd/SKILL.md description, behavior-seam batching for agent roundtrip efficiency, unattended spec guidance, and Over-specified anti-pattern + example based on 2026-12-21 Pi benchmark findings."
+      "originalImportRevision": "v1.12.0",
+      "localNotes": "Adapted plan generation to the project's four-section Plan contract, file-tagged progress extraction, and fail-closed compound-command interception."
     }
   },
   "localSkills": [
-    "skills/engineering/ask",
-    "skills/engineering/plan",
-    "skills/engineering/bug-fix",
-    "skills/engineering/feat",
-    "skills/engineering/init-agents",
-    "skills/engineering/walkthrough",
     "skills/presentation/huawei-ppt",
     "skills/visualization/draw"
   ]

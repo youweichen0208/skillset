@@ -6,17 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALL_SH = ROOT / "install.sh"
-EXPECTED_SKILLS = (
-    "ask",
-    "plan",
-    "bug-fix",
-    "feat",
-    "init-agents",
-    "tdd",
-    "walkthrough",
-    "huawei-ppt",
-    "draw",
-)
+EXPECTED_SKILLS = ("huawei-ppt", "draw")
 
 
 class InstallScriptTests(unittest.TestCase):
@@ -29,13 +19,14 @@ class InstallScriptTests(unittest.TestCase):
                 text=True,
                 check=True,
             )
+            self.assertEqual({path.name for path in target.iterdir()}, set(EXPECTED_SKILLS))
             for name in EXPECTED_SKILLS:
                 skill_dir = target / name
                 self.assertTrue(skill_dir.is_dir(), f"missing installed skill: {name}")
                 self.assertFalse(skill_dir.is_symlink(), f"copy mode should not symlink {name}")
                 self.assertTrue((skill_dir / "SKILL.md").is_file())
             self.assertFalse((target / "huawei-ppt/node_modules").exists())
-            self.assertIn("Copied: tdd", proc.stdout)
+            self.assertIn("Copied: draw", proc.stdout)
 
     def test_link_mode_creates_symlinks_to_source_skills(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -46,17 +37,16 @@ class InstallScriptTests(unittest.TestCase):
                 text=True,
                 check=True,
             )
-            self.assertIn("Linked: plan", proc.stdout)
-            linked = target / "plan"
+            self.assertEqual({path.name for path in target.iterdir()}, set(EXPECTED_SKILLS))
+            self.assertIn("Linked: draw", proc.stdout)
+            linked = target / "draw"
             self.assertTrue(linked.is_symlink())
-            self.assertEqual(linked.resolve(), (ROOT / "skills/engineering/plan").resolve())
-            self.assertEqual((target / "ask").resolve(), (ROOT / "skills/engineering/ask").resolve())
-            self.assertEqual((target / "bug-fix").resolve(), (ROOT / "skills/engineering/bug-fix").resolve())
+            self.assertEqual(linked.resolve(), (ROOT / "skills/visualization/draw").resolve())
 
     def test_existing_targets_are_skipped_unless_force_is_set(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "skills"
-            custom = target / "feat"
+            custom = target / "draw"
             custom.mkdir(parents=True)
             marker = custom / "local-marker.txt"
             marker.write_text("keep-me", encoding="utf-8")
@@ -76,7 +66,7 @@ class InstallScriptTests(unittest.TestCase):
                 text=True,
                 check=True,
             )
-            self.assertIn("Copied: feat", second.stdout)
+            self.assertIn("Copied: draw", second.stdout)
             self.assertFalse(marker.exists())
             self.assertTrue((custom / "SKILL.md").is_file())
 

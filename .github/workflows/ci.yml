@@ -31,6 +31,10 @@ jobs:
       - name: Run draw diagram script tests
         run: python3 -m unittest discover -s skills/visualization/draw/scripts -p "test_*.py" -v
 
+      - name: Test Pi plan-mode extension
+        working-directory: integrations/pi/plan-mode
+        run: npm test
+
       - name: Install and test huawei-ppt scripts
         working-directory: skills/presentation/huawei-ppt
         run: |

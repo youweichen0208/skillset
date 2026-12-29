@@ -18,7 +18,7 @@ def copy_repo_fixture(dest_root):
     ignore = shutil.ignore_patterns(".git", "node_modules", "__pycache__", ".DS_Store")
     for name in ("README.md", "install.sh", "sources.lock.json"):
         shutil.copy2(ROOT / name, dest_root / name)
-    for folder in ("skills", "docs"):
+    for folder in ("skills", "docs", "integrations"):
         shutil.copytree(ROOT / folder, dest_root / folder, ignore=ignore)
 
 
@@ -32,11 +32,11 @@ class ValidateSkillsetTests(unittest.TestCase):
             tmp_root = Path(tmp)
             copy_repo_fixture(tmp_root)
 
-            feat_skill = tmp_root / "skills/engineering/feat/SKILL.md"
-            feat_skill.write_text("# No frontmatter\n", encoding="utf-8")
+            draw_skill = tmp_root / "skills/visualization/draw/SKILL.md"
+            draw_skill.write_text("# No frontmatter\n", encoding="utf-8")
 
-            tdd_policy = tmp_root / "skills/engineering/tdd/agents/openai.yaml"
-            tdd_policy.write_text("policy:\n  allow_implicit_invocation: false\n", encoding="utf-8")
+            huawei_ppt_policy = tmp_root / "skills/presentation/huawei-ppt/agents/openai.yaml"
+            huawei_ppt_policy.write_text("policy:\n  allow_implicit_invocation: false\n", encoding="utf-8")
 
             errors = vs.validate_repo(tmp_root)
             joined = "\n".join(errors)
@@ -48,7 +48,7 @@ class ValidateSkillsetTests(unittest.TestCase):
             tmp_root = Path(tmp)
             copy_repo_fixture(tmp_root)
 
-            examples = tmp_root / "skills/engineering/feat/examples.md"
+            examples = tmp_root / "skills/visualization/draw/examples.md"
             examples.write_text(
                 examples.read_text(encoding="utf-8")
                 + "\nSee [broken](does-not-exist.md) at /Users/someone/secret\n",
@@ -67,11 +67,11 @@ class ValidateSkillsetTests(unittest.TestCase):
 
             install_sh = tmp_root / "install.sh"
             install_sh.write_text(
-                install_sh.read_text(encoding="utf-8").replace('  "skills/engineering/feat"\n', ""),
+                install_sh.read_text(encoding="utf-8").replace('  "skills/visualization/draw"\n', ""),
                 encoding="utf-8",
             )
 
-            orphan = tmp_root / "docs/engineering/ghost-skill.md"
+            orphan = tmp_root / "docs/visualization/ghost-skill.md"
             orphan.write_text("# ghost\n## 功能说明\n## 何时使用\n## 常见问题\n## 生效标志\n", encoding="utf-8")
 
             bad_json = tmp_root / "skills/visualization/draw/examples/flow.json"
@@ -79,7 +79,7 @@ class ValidateSkillsetTests(unittest.TestCase):
 
             errors = vs.validate_repo(tmp_root)
             joined = "\n".join(errors)
-            self.assertIn("install.sh: missing skill entry: skills/engineering/feat", joined)
+            self.assertIn("install.sh: missing skill entry: skills/visualization/draw", joined)
             self.assertIn("orphan docs page has no matching skill: ghost-skill", joined)
             self.assertIn("invalid JSON", joined)
 
@@ -88,31 +88,18 @@ class ValidateSkillsetTests(unittest.TestCase):
             tmp_root = Path(tmp)
             copy_repo_fixture(tmp_root)
 
-            doc = tmp_root / "docs/engineering/feat.md"
-            doc.write_text("# feat\n## 何时使用\n## 功能说明\n## 常见问题\n## 生效标志\n", encoding="utf-8")
+            doc = tmp_root / "docs/visualization/draw.md"
+            doc.write_text("# draw\n## 何时使用\n## 功能说明\n## 常见问题\n## 生效标志\n", encoding="utf-8")
 
             lock_path = tmp_root / "sources.lock.json"
             lock = json.loads(lock_path.read_text(encoding="utf-8"))
-            lock["localSkills"].remove("skills/engineering/feat")
+            lock["localSkills"].remove("skills/visualization/draw")
             lock_path.write_text(json.dumps(lock), encoding="utf-8")
 
             errors = vs.validate_repo(tmp_root)
             joined = "\n".join(errors)
             self.assertIn("docs sections are out of required order", joined)
-            self.assertIn("skill is not tracked in localSkills or importedFiles: skills/engineering/feat", joined)
-
-
-    def test_init_agents_skill_enforces_self_contained_plan_walkthrough_and_distillation(self):
-        skill_text = (ROOT / "skills/engineering/init-agents/SKILL.md").read_text(encoding="utf-8")
-        template_text = (ROOT / "skills/engineering/init-agents/references/agents-template.md").read_text(encoding="utf-8")
-        self.assertIn("references/agents-template.md", skill_text)
-        self.assertIn("Scope / Non-Goals", skill_text)
-        self.assertIn("Verification Plan", skill_text)
-        self.assertIn("Walkthrough", skill_text)
-        self.assertIn("渐进披露", skill_text)
-        self.assertIn("Scope & Non-Goals", template_text)
-        self.assertIn("验证结果表", template_text)
-        self.assertIn("git diff --check", template_text)
+            self.assertIn("skill is not tracked in localSkills or importedFiles: skills/visualization/draw", joined)
 
 
 if __name__ == "__main__":
