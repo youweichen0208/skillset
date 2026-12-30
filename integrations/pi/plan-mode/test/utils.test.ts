@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allStepsComplete, extractPlanSteps, isSafeCommand } from "../utils.ts";
+import { allStepsComplete, extractPlanSteps, hasPlanSectionHeading, isSafeCommand } from "../utils.ts";
 
 test("isSafeCommand allows allowlisted read-only commands", () => {
 	assert.equal(isSafeCommand("git status --short"), true);
@@ -43,9 +43,22 @@ test("allStepsComplete accepts affirmative summaries and rejects negated ones", 
 	assert.equal(allStepsComplete("All steps are complete."), true);
 	assert.equal(allStepsComplete("Every step is done."), true);
 	assert.equal(allStepsComplete("The plan is complete."), true);
+	assert.equal(allStepsComplete("Implementation finished.\nDONE"), true);
+	assert.equal(allStepsComplete("DONE"), true);
+	assert.equal(allStepsComplete("DONE: 1"), false);
+	assert.equal(allStepsComplete("NOT DONE"), false);
+	assert.equal(allStepsComplete("Example:\n```\nDONE\n```"), false);
 	assert.equal(allStepsComplete("not all steps done"), false);
 	assert.equal(allStepsComplete("not every step complete"), false);
 	assert.equal(allStepsComplete("The plan is not complete."), false);
+});
+
+test("hasPlanSectionHeading detects line-anchored plan headings and ignores inline or fenced mentions", () => {
+	assert.equal(hasPlanSectionHeading("## Goal Description\nFix parser."), true);
+	assert.equal(hasPlanSectionHeading("## 3. Proposed Changes\n- update file"), true);
+	assert.equal(hasPlanSectionHeading("### Verification Plan\n1. Run tests"), true);
+	assert.equal(hasPlanSectionHeading("I will output ## Proposed Changes after you confirm."), false);
+	assert.equal(hasPlanSectionHeading("Template:\n```md\n## Proposed Changes\n```"), false);
 });
 
 test("extractPlanSteps reads three file-tagged steps from a complete four-section plan", () => {
@@ -89,6 +102,17 @@ test("extractPlanSteps reads only the last Proposed Changes section", () => {
 	assert.deepEqual(extractPlanSteps(message), [
 		{ step: 1, text: "[NEW] final.ts: keep this final step", completed: false },
 		{ step: 2, text: "[DELETE] old-final.ts: keep this second final step", completed: false },
+	]);
+});
+
+test("extractPlanSteps supports numbered and case-insensitive Proposed Changes headings", () => {
+	const message = `## 3. proposed changes
+1. [MODIFY] src/app.ts: fix edge case
+## 4. Verification Plan
+1. Run unit tests`;
+
+	assert.deepEqual(extractPlanSteps(message), [
+		{ step: 1, text: "[MODIFY] src/app.ts: fix edge case", completed: false },
 	]);
 });
 

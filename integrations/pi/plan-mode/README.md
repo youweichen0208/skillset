@@ -25,7 +25,7 @@ pi install <skillset-root>/integrations/pi/plan-mode
 
 1. 输入 `/plan`、按 `Ctrl+Alt+P`，或启动时传入 `--plan` 进入计划模式。再次使用 `/plan` 或快捷键可退出。
 2. Agent 先读取当前项目 `AGENTS.md` 并遵循其中的 Plan 规范。若文件或 Plan 规范缺失，Agent 保持计划模式，说明项目需要包含 Plan 规则的 `AGENTS.md`，并提示直接补齐该文件；不会给出可执行实施计划。
-3. 可执行计划保留 `Goal Description`、`User Review Required`、`Proposed Changes`、`Verification Plan` 四节。只有最后一个 `Proposed Changes` 中，带 `[NEW]` / `[MODIFY]` / `[DELETE]` 的编号文件级步骤会进入执行清单。只读阶段只在对话内审查并交付计划，不写入 Artifact。
+3. 可执行计划保留 `Goal Description`、`User Review Required`、`Proposed Changes`、`Verification Plan` 四节。只有最后一个 `Proposed Changes` 中，带 `[NEW]` / `[MODIFY]` / `[DELETE]` 的编号文件级步骤会进入执行清单；若输出了计划节但缺少带标记的编号步骤，扩展会发出格式警告并保持计划模式。只读阶段只在对话内审查并交付计划，不写入 Artifact。
 4. 审查时选择：
    - `Execute the plan (track progress)`：退出计划模式，精确恢复进入前的工具集，并发送执行消息。
    - `Stay in plan mode`：保留计划模式，不执行改动。

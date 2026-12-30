@@ -15,10 +15,17 @@
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { AssistantMessage } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { allStepsComplete, extractPlanSteps, isSafeCommand, markCompletedSteps, type TodoItem } from "./utils.ts";
+import {
+	allStepsComplete,
+	extractPlanSteps,
+	hasPlanSectionHeading,
+	isSafeCommand,
+	markCompletedSteps,
+	type TodoItem,
+} from "./utils.ts";
 
 // Tools
-const PLAN_MODE_TOOLS = ["read", "bash", "grep", "find", "ls", "questionnaire"];
+const PLAN_MODE_TOOLS = ["read", "bash", "grep", "find", "ls"];
 const NORMAL_MODE_TOOLS = ["read", "bash", "edit", "write"];
 const PLAN_MODE_DISABLED_TOOLS = new Set<string>(["edit", "write"]);
 const PLAN_MANAGED_TOOLS = new Set<string>([...PLAN_MODE_TOOLS, ...NORMAL_MODE_TOOLS]);
@@ -202,7 +209,7 @@ Restrictions:
 
 First read the current project's AGENTS.md and follow its Plan rules as the sole workflow authority.
 If AGENTS.md or its Plan rules are missing, stay in plan mode, explain that the project needs an AGENTS.md with Plan rules, and do not output an implementation plan.
-Ask clarifying questions using the questionnaire tool.
+Ask clarifying questions directly in your reply (only unresolved business/scope questions; verify code facts yourself and follow AGENTS.md).
 
 For an implementable plan, use these project-defined sections:
 ## Goal Description
@@ -281,8 +288,17 @@ After each step is completed and verified, include a [DONE:n] tag in your respon
 		// Only a newly extracted, file-tagged plan can offer execution.
 		const lastAssistant = [...event.messages].reverse().find(isAssistantMessage);
 		if (!lastAssistant) return;
-		const extracted = extractPlanSteps(getTextContent(lastAssistant));
-		if (extracted.length === 0) return;
+		const assistantText = getTextContent(lastAssistant);
+		const extracted = extractPlanSteps(assistantText);
+		if (extracted.length === 0) {
+			if (hasPlanSectionHeading(assistantText)) {
+				ctx.ui.notify(
+					"Plan sections found but no numbered [NEW]/[MODIFY]/[DELETE] steps under the last Proposed Changes — reformat to enable execution, or /plan to exit plan mode.",
+					"warning",
+				);
+			}
+			return;
+		}
 		todoItems = extracted;
 		persistState();
 

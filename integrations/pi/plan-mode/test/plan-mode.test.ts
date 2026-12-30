@@ -72,6 +72,7 @@ function setup(
 	const appendedEntries: { type: string; data?: unknown }[] = [];
 	const selectCalls: string[][] = [];
 	const notifications: string[] = [];
+	const notificationDetails: { message: string; level?: string }[] = [];
 	const uiEvents: string[] = [];
 	const editorCalls: string[] = [];
 	const widgetUpdates: { key: string; lines?: string[] }[] = [];
@@ -107,8 +108,9 @@ function setup(
 	const ctx = {
 		hasUI: true,
 		ui: {
-			notify(message: string) {
+			notify(message: string, level?: string) {
 				notifications.push(message);
+				notificationDetails.push({ message, level });
 				uiEvents.push("notify");
 			},
 			async select(_title: string, choices: string[]) {
@@ -150,6 +152,7 @@ function setup(
 		editorCalls,
 		emit,
 		notifications,
+		notificationDetails,
 		runCommand,
 		selectCalls,
 		uiEvents,
@@ -174,7 +177,6 @@ test("preserves custom active tools while toggling plan mode", async () => {
 		"grep",
 		"find",
 		"ls",
-		"questionnaire",
 	]);
 
 	await harness.runCommand("plan");
@@ -255,6 +257,8 @@ test("injects project Plan rules and queues refinement without restoring tools",
 	assert.match(injection.message.content, /AGENTS\.md/);
 	assert.match(injection.message.content, /project needs an AGENTS\.md with Plan rules/);
 	assert.doesNotMatch(injection.message.content, /\/init[-]agents/);
+	assert.doesNotMatch(injection.message.content, /questionnaire/i);
+	assert.match(injection.message.content, /Ask clarifying questions directly in your reply/);
 	for (const heading of ["Goal Description", "User Review Required", "Proposed Changes", "Verification Plan"]) {
 		assert.match(injection.message.content, new RegExp(`## ${heading}`));
 	}
@@ -326,12 +330,52 @@ test("explicit --plan overrides persisted disabled execution state", async () =>
 	assert.doesNotMatch(injection.message.content, /\[EXECUTING PLAN/);
 });
 
+test("warns without offering execution when plan sections lack file-tagged steps", async () => {
+	const harness = setup({ selectChoice: "Execute the plan (track progress)" });
+	await harness.runCommand("plan");
+
+	const untaggedPlan = `## Goal Description
+Implement the feature.
+
+## User Review Required
+**IMPORTANT** Confirm scope.
+
+## Proposed Changes
+- Update src/index.ts to handle the new option
+
+## Verification Plan
+1. Run npm test`;
+
+	await harness.emit("agent_end", assistantEvent(untaggedPlan));
+	assert.equal(harness.selectCalls.length, 0);
+	assert.equal(harness.sendMessages.length, 0);
+	assert.ok(!harness.activeTools().includes("edit"));
+	assert.ok(!harness.activeTools().includes("write"));
+	const warning = harness.notificationDetails.at(-1);
+	assert.equal(warning?.level, "warning");
+	assert.match(warning?.message ?? "", /Plan sections found.*\[NEW\]\/\[MODIFY\]\/\[DELETE\]/);
+
+	const prevNotificationCount = harness.notifications.length;
+	await harness.emit(
+		"agent_end",
+		assistantEvent("Before writing ## Proposed Changes, please clarify whether empty values are allowed."),
+	);
+	assert.equal(harness.notifications.length, prevNotificationCount);
+	assert.equal(harness.selectCalls.length, 0);
+});
+
 test("agent_end honors only affirmative whole-plan completion summaries", async () => {
 	const completed = setup({ selectChoice: "Execute the plan (track progress)" });
 	await completed.runCommand("plan");
 	await completed.emit("agent_end", assistantEvent(ONE_STEP_PLAN));
 	await completed.emit("agent_end", assistantEvent("All steps are complete."));
 	assert.ok(completed.sendMessages.some(({ message }) => message.customType === "plan-complete"));
+
+	const bareDone = setup({ selectChoice: "Execute the plan (track progress)" });
+	await bareDone.runCommand("plan");
+	await bareDone.emit("agent_end", assistantEvent(ONE_STEP_PLAN));
+	await bareDone.emit("agent_end", assistantEvent("Implementation finished.\nDONE"));
+	assert.ok(bareDone.sendMessages.some(({ message }) => message.customType === "plan-complete"));
 
 	const incomplete = setup({ selectChoice: "Execute the plan (track progress)" });
 	await incomplete.runCommand("plan");

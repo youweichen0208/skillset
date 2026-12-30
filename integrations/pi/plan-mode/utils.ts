@@ -122,8 +122,43 @@ export interface TodoItem {
 	completed: boolean;
 }
 
+function stripFencedCodeBlocks(message: string): string {
+	const lines = message.split(/\r?\n/);
+	const out: string[] = [];
+	let fenceChar: string | null = null;
+	let fenceLen = 0;
+
+	for (const line of lines) {
+		const openMatch = /^[\t ]*(`{3,}|~{3,})/.exec(line);
+		if (fenceChar === null) {
+			if (openMatch) {
+				fenceChar = openMatch[1][0];
+				fenceLen = openMatch[1].length;
+				continue;
+			}
+			out.push(line);
+		} else if (
+			openMatch &&
+			openMatch[1][0] === fenceChar &&
+			openMatch[1].length >= fenceLen &&
+			/^[\t ]*(`{3,}|~{3,})[\t ]*$/.test(line)
+		) {
+			fenceChar = null;
+			fenceLen = 0;
+		}
+	}
+	return out.join("\n");
+}
+
+const PLAN_SECTION_HEADING_PATTERN =
+	/^[\t ]*#{2,3}[\t ]+(?:\d+[.)][\t ]+)?(?:Goal Description|User Review Required|Proposed Changes|Verification Plan)\b/im;
+
+export function hasPlanSectionHeading(message: string): boolean {
+	return PLAN_SECTION_HEADING_PATTERN.test(stripFencedCodeBlocks(message));
+}
+
 export function extractPlanSteps(message: string): TodoItem[] {
-	const headers = [...message.matchAll(/^##[\t ]+Proposed Changes[\t ]*#*[\t ]*$/gm)];
+	const headers = [...message.matchAll(/^##[\t ]+(?:\d+[.)][\t ]+)?Proposed Changes[\t ]*#*[\t ]*$/gim)];
 	const lastHeader = headers.at(-1);
 	if (!lastHeader || lastHeader.index === undefined) return [];
 
@@ -175,11 +210,13 @@ export function markCompletedSteps(text: string, items: TodoItem[]): number {
 // Whole-plan completion phrasing, used as a fallback when the model summarizes
 // without [DONE:n] tags. Only consulted on the run's final message (agent_end).
 export function allStepsComplete(message: string): boolean {
+	const sanitized = stripFencedCodeBlocks(message);
 	const completionPatterns = [
 		/\b(?:all|every)\s+steps?\s+(?:(?:are|is)\s+)?(?:done|complete|completed|finished)\b/gi,
 		/\b(?:the\s+)?plan\s+(?:is\s+)?(?:complete|completed|done)\b/gi,
+		/^\s*DONE\s*$/gm,
 	];
 	return completionPatterns.some((pattern) =>
-		[...message.matchAll(pattern)].some((match) => !/\bnot\s*$/i.test(message.slice(0, match.index))),
+		[...sanitized.matchAll(pattern)].some((match) => !/\bnot\s*$/i.test(sanitized.slice(0, match.index))),
 	);
 }
